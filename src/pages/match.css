@@ -226,3 +226,51 @@
     flex: auto;
   }
 }
+.moodExamples,
+.pickHistory [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+.moodExamples {
+  color: #c7c2db;
+  font-size: 13px;
+}
+.moodExamples button,
+.pickHistory button {
+  background: #ffffff06;
+  border: 1px solid #ffffff1a;
+  border-radius: 12px;
+  min-height: 40px;
+  padding: 7px 12px;
+  text-align: left;
+}
+.moodExamples button:hover,
+.pickHistory button:hover,
+.moodExamples button[aria-pressed="true"],
+.pickHistory button[aria-pressed="true"] {
+  border-color: #a684ff;
+  background: #8b5cf61f;
+  color: white;
+}
+.pickHistory {
+  margin-top: 22px;
+}
+.pickHistory h3 {
+  font-size: 17px;
+  font-weight: 750;
+}
+.pickHistory button span {
+  color: #9aecfc;
+  font-variant-numeric: tabular-nums;
+}
+@media (pointer: coarse) {
+  .matchStudio .matchTags button,
+  .matchStudio .shortcuts button,
+  .moodExamples button,
+  .pickHistory button {
+    min-height: 44px;
+  }
+}

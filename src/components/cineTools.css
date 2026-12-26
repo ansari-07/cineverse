@@ -1,0 +1,179 @@
+dialog:has(.toolDirectory) {
+  width: min(750px, 94vw);
+  max-height: 92dvh;
+  background:
+    radial-gradient(ellipse at 95% 0%, #281e45, transparent 48%), #0f1017;
+  border: 1px solid #ffffff21;
+  border-radius: 24px;
+  box-shadow: 0 24px 90px #0009;
+  overscroll-behavior: contain;
+}
+dialog:has(.toolDirectory) .line {
+  margin-bottom: 12px;
+}
+dialog:has(.toolDirectory) .line button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff09;
+}
+.browseLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.browseLinks a {
+  padding: 10px 12px;
+  background: #ffffff09;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.browseLinks a.active {
+  color: #c5aaff;
+  background: #8b5cf631;
+}
+.directoryGroup {
+  --hue: #b99aff;
+}
+.directoryGroup:nth-last-child(2) {
+  --hue: #65dcf4;
+}
+.directoryGroup:last-child {
+  --hue: #f3a7c7;
+}
+.directoryGroup h3 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--hue);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin: 18px 0 10px;
+}
+.directoryGroup h3:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #ffffff10;
+}
+.directoryGroup > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.directoryGroup:last-child > div {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.directoryGroup a,
+.platformStrip button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid #ffffff0d;
+  background: #ffffff06;
+}
+.toolGlyph {
+  background: color-mix(in srgb, var(--hue) 12%, transparent);
+  color: var(--hue);
+  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.directoryGroup strong,
+.directoryGroup small {
+  display: block;
+}
+.directoryGroup strong {
+  font-size: 14px;
+}
+.directoryGroup small {
+  font-size: 12px;
+  color: #b3b4c6;
+  margin-top: 3px;
+}
+.directoryGroup a:hover,
+.directoryGroup a.active,
+.directoryGroup a:focus-visible {
+  background: color-mix(in srgb, var(--hue) 11%, transparent);
+  border-color: color-mix(in srgb, var(--hue) 50%, transparent);
+  color: white;
+}
+.platformStrip {
+  display: flex;
+  gap: 10px;
+  overflow: auto;
+  padding: 5px 4px 12px;
+  scrollbar-width: thin;
+}
+.platformStrip button {
+  white-space: nowrap;
+  flex: none;
+  font-size: 13px;
+  padding: 8px 12px;
+}
+.platformStrip button[aria-pressed="true"] {
+  border-color: #ae92ff;
+  background: #332455;
+}
+.platformStrip img {
+  border-radius: 8px;
+}
+@media (max-width: 590px) {
+  dialog:has(.toolDirectory) > .p-6 {
+    padding: 15px;
+  }
+  .directoryGroup > div {
+    gap: 7px;
+  }
+  .directoryGroup a {
+    display: block;
+    padding: 10px;
+  }
+  .toolGlyph {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    margin-bottom: 7px;
+  }
+  .directoryGroup strong {
+    font-size: 13px;
+  }
+  .directoryGroup small {
+    font-size: 11px;
+  }
+  .directoryGroup:last-child a {
+    display: grid;
+    justify-items: center;
+    gap: 0;
+    padding: 10px 2px;
+  }
+  .directoryGroup:last-child small {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .directoryGroup small {
+    display: none;
+  }
+}
+@media (max-width: 590px) {
+  .directoryGroup h3 {
+    margin: 12px 0 7px;
+  }
+  .directoryGroup a {
+    padding: 9px;
+  }
+  .directoryGroup:last-child a {
+    padding: 8px 2px;
+  }
+  .toolGlyph {
+    margin-bottom: 5px;
+  }
+}

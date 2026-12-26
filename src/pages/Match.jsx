@@ -52,7 +52,7 @@ const presets = [
   ["Date night", { mood: "Romantic", genre: "10749" }],
   ["Family night", { genre: "10751", avoidHorror: true }],
 ];
-function Spotlight({ m, filters, random, position, total, move }) {
+function Spotlight({ m, filters, random, position, total, move, seen }) {
   const info = useData(["featureFilm", kind(m), m.id], (l) =>
     detail(l, kind(m), m.id),
   );
@@ -120,8 +120,8 @@ function Spotlight({ m, filters, random, position, total, move }) {
           {m.overview || film.overview || "Synopsis unavailable."}
         </p>
         <div className="spotActions">
-          {random && position + 1 < total && (
-            <button className="btn" onClick={() => move(position + 1)}>
+          {random && seen < total && (
+            <button className="btn" onClick={() => move(seen)}>
               <Shuffle size={16} />
               Pick another
             </button>
@@ -145,7 +145,7 @@ function Spotlight({ m, filters, random, position, total, move }) {
           </Save>
           <Trailer m={film} />
         </div>
-        {position + 1 === total && (
+        {(random ? seen >= total : position + 1 === total) && (
           <p className="mt-3 text-sm">
             End of this selection. Change your filters for more titles.
           </p>
@@ -154,9 +154,14 @@ function Spotlight({ m, filters, random, position, total, move }) {
     </motion.article>
   );
 }
-function Results({ items, filters, random, reset }) {
+function Results({ items, filters, random, reset, relax }) {
   const [order] = useState(() => (random ? deck(items) : items));
-  const [index, move] = useState(0);
+  const [index, select] = useState(0);
+  const [seen, setSeen] = useState(1);
+  function move(next) {
+    setSeen((count) => Math.max(count, next + 1));
+    select(next);
+  }
   const available = order.filter((m) => items.some((x) => x.id === m.id));
   const position = Math.min(index, available.length - 1);
   if (!available.length)
@@ -167,6 +172,17 @@ function Results({ items, filters, random, reset }) {
           Try removing a filter or changing the mood. Watched titles stay
           hidden.
         </p>
+        <div className="matchTags">
+          {Object.entries(filters).map(([key, value]) => {
+            const [label] = criteria({ [key]: value });
+            if (!label || key === "avoidHorror") return null;
+            return (
+              <button key={key} onClick={() => relax(key)}>
+                Retry without {label}
+              </button>
+            );
+          })}
+        </div>
         <button className="accent" onClick={reset}>
           Clear preferences
         </button>
@@ -180,9 +196,26 @@ function Results({ items, filters, random, reset }) {
       </div>
       <Spotlight
         key={m.id}
-        {...{ m, filters, random, position, move }}
+        {...{ m, filters, random, position, move, seen }}
         total={available.length}
       />
+      {random && seen > 1 && (
+        <div className="pickHistory">
+          <h3>Revisit your picks</h3>
+          <div role="group" aria-label="This round’s picks">
+            {available.slice(0, seen).map((pick, i) => (
+              <button
+                key={pick.id}
+                aria-pressed={position === i}
+                onClick={() => move(i)}
+              >
+                <span>{i + 1}</span>
+                {name(pick)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {!random && available.length > 1 && (
         <>
           <h2 className="my-5">More matches</h2>
@@ -219,6 +252,9 @@ export default function Match({ random }) {
 }
 function MatchForm({ random, series, query }) {
   const type = series ? "tv" : "movie";
+  const examples = series
+    ? ["Hindi crime series", "বাংলা রহস্য", "Comedy under 30 minutes"]
+    : ["Mon kharap, Hindi comedy", "বাংলা রহস্য", "Sci-fi under 2 hours"];
   const shortcuts = series
     ? [
         ["Hindi series", { lang: "hi" }],
@@ -269,6 +305,11 @@ function MatchForm({ random, series, query }) {
     edit({});
     write("");
     form.current?.scrollIntoView({ block: "start" });
+  }
+  function relax(key) {
+    const next = { ...run, [key]: "" };
+    set({ ...f, [key]: "" });
+    go(next);
   }
   function submit(e) {
     e.preventDefault();
@@ -393,6 +434,26 @@ function MatchForm({ random, series, query }) {
                 maxLength={150}
               />
             </label>
+            <div
+              className="moodExamples"
+              role="group"
+              aria-label="Example requests"
+            >
+              <span>Try</span>
+              {examples.map((phrase) => (
+                <button
+                  key={phrase}
+                  type="button"
+                  aria-pressed={text === phrase}
+                  onClick={() => {
+                    write(phrase);
+                    edit({});
+                  }}
+                >
+                  {phrase}
+                </button>
+              ))}
+            </div>
           </>
         )}
         <details>
@@ -466,10 +527,12 @@ function MatchForm({ random, series, query }) {
           <Result q={q}>
             {(list) => (
               <Results
+                key={JSON.stringify(run)}
                 items={shortlist(list, run, prefs, rows)}
                 filters={run}
                 random={random}
                 reset={reset}
+                relax={relax}
               />
             )}
           </Result>

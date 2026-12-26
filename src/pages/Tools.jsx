@@ -1,5 +1,7 @@
 import { useState, lazy, Suspense } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useAccount } from "../lib/account";
+import { indiaDay } from "../lib/releases";
 import Match from "./Match";
 import {
   Grid,
@@ -13,9 +15,37 @@ import { useLive, useCollection, useData, catalog, detail } from "../lib/api";
 import { seriesParts } from "../lib/movieMap";
 import { unique, genres, ids, url, date, name, relations } from "../lib/engine";
 const MapView = lazy(() => import("./MapView"));
+const guidance = {
+  compare:
+    "Compare up to four films side by side. Check the time commitment, cast and audience ratings before you decide.",
+  "movies-like":
+    "Start with a film you love. Find related titles and see what connects the strongest match.",
+  blend:
+    "Pick two films. Explore movies that share traits with both, from genres and themes to cast and crew.",
+  "movie-map":
+    "Choose a film in a franchise. Drag to orbit the collection or select a title to explore its connections.",
+  "watch-order":
+    "Choose a franchise to follow its release timeline. Switch to story order where available.",
+};
 function Compare({ list }) {
+  const durations = list.map((m) => m.runtime);
+  const total = durations.every((n) => n > 0)
+    ? durations.reduce((sum, n) => sum + n, 0)
+    : 0;
+  const common = ids(list[0])
+    .filter((id) => list.every((m) => ids(m).includes(id)))
+    .map((id) => genres[id])
+    .filter(Boolean);
+  const [different, setDifferent] = useState(false);
   const metrics = {
-    Rating: (m) => m.vote_average?.toFixed(1),
+    Rating: (m) =>
+      m.vote_average > 0 ? m.vote_average.toFixed(1) + " / 10" : null,
+    Votes: (m) => m.vote_count?.toLocaleString("en-IN"),
+    Director: (m) =>
+      m.credits?.crew
+        ?.filter((c) => c.job === "Director")
+        .map((c) => c.name)
+        .join(", "),
     Runtime: (m) => m.runtime && m.runtime + " min",
     Release: date,
     Genres: (m) =>
@@ -25,35 +55,72 @@ function Compare({ list }) {
     Popularity: (m) => m.popularity?.toFixed(1),
     Cast: (m) =>
       m.credits?.cast
-        .slice(0, 5)
+        ?.slice(0, 5)
         .map((c) => c.name)
         .join(", "),
   };
   return (
-    <div className="overflow-auto">
-      <table>
-        <thead>
-          <tr>
-            <th>Movie</th>
-            {list.map((m) => (
-              <th key={m.id}>
-                <Link to={url(m)}>{name(m)}</Link>
+    <>
+      <div className="panel">
+        {total > 0 && (
+          <p className="text-lg font-bold">
+            Marathon time · {Math.floor(total / 60)}h {total % 60}m
+          </p>
+        )}
+        {common.length > 0 && (
+          <p className="text-cyan-300 my-2">
+            Shared genres · {common.join(" · ")}
+          </p>
+        )}
+        <label className="flex items-center gap-2 mt-3">
+          <input
+            style={{ width: 18, height: 18, margin: 0 }}
+            type="checkbox"
+            checked={different}
+            onChange={(e) => setDifferent(e.target.checked)}
+          />
+          Show differences only
+        </label>
+      </div>
+      <div
+        className="overflow-auto"
+        tabIndex={0}
+        role="region"
+        aria-label="Movie comparison"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" className="sticky left-0">
+                Movie
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {Object.entries(metrics).map(([k, fn]) => (
-            <tr key={k}>
-              <th>{k}</th>
               {list.map((m) => (
-                <td key={m.id}>{fn(m) || "—"}</td>
+                <th key={m.id}>
+                  <Link to={url(m)}>{name(m)}</Link>
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {Object.entries(metrics)
+              .filter(
+                ([, fn]) =>
+                  !different || new Set(list.map((m) => fn(m) || "—")).size > 1,
+              )
+              .map(([k, fn]) => (
+                <tr key={k}>
+                  <th scope="row" className="sticky left-0">
+                    {k}
+                  </th>
+                  {list.map((m) => (
+                    <td key={m.id}>{fn(m) || "—"}</td>
+                  ))}
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 const chronology = {
@@ -66,6 +133,7 @@ const chronology = {
   1241: [12445, 12444, 767, 675, 674, 673, 672, 671].reverse(),
 };
 function Order({ m }) {
+  const { user, has, toggle } = useAccount();
   const c = m.belongs_to_collection?.id,
     [story, set] = useState(false);
   const q = useCollection(c);
@@ -73,13 +141,25 @@ function Order({ m }) {
   return (
     <Result q={q}>
       {(d) => {
-        const order = chronology[c],
-          parts = [...d.parts].sort((a, b) =>
-            (date(a) || "9999").localeCompare(date(b) || "9999"),
+        const parts = seriesParts(m, d);
+        if (!parts.length)
+          return (
+            <p className="panel">
+              No other films are listed in this collection.
+            </p>
           );
-        const visible = story
-          ? order.map((id) => parts.find((m) => m.id === id)).filter(Boolean)
-          : parts;
+        const order = chronology[c]?.filter((id) =>
+          parts.some((x) => x.id === id),
+        );
+        const visible =
+          story && order?.length
+            ? order.map((id) => parts.find((m) => m.id === id)).filter(Boolean)
+            : parts;
+        const seen = visible.filter((x) => has("watched", x)).length;
+        const today = indiaDay();
+        const next = visible.find(
+          (x) => date(x) && date(x) <= today && !has("watched", x),
+        );
         return (
           <>
             <h2>{d.name || "Franchise timeline"}</h2>
@@ -87,25 +167,52 @@ function Order({ m }) {
               <button aria-pressed={!story} onClick={() => set(false)}>
                 Release order
               </button>
-              {order && (
+              {order?.length > 1 && (
                 <button aria-pressed={story} onClick={() => set(true)}>
                   Story chronology
                 </button>
               )}
             </div>
             <p className="note">
-              {!order
+              {!order?.length
                 ? "Story chronology has not been curated for this franchise."
                 : story
-                  ? "Curated story order for known entries only. Other entries remain in release order."
+                  ? "Showing curated entries only. Switch to release order for the full collection."
                   : "Release dates supplied by the catalog."}
             </p>
-            {visible.map((x, i) => (
-              <Link key={x.id} className="entry" to={url(x)}>
-                {i + 1}
-                <Poster m={x} w={92} />
-                {name(x)} · {date(x) || "TBA"}
+            <div className="line flex-wrap my-4">
+              <Link className="accent" to={"/movie-map?id=" + m.id}>
+                Open 3D map →
               </Link>
+              {user && (
+                <span className="text-cyan-300" role="status">
+                  {seen} of {visible.length} watched
+                </span>
+              )}
+            </div>
+            {next && (
+              <Link className="btn ghost mb-3" to={url(next)}>
+                {seen ? "Watch next" : "Start with"} · {name(next)}
+              </Link>
+            )}
+            {visible.map((x, i) => (
+              <div key={x.id} className="flex items-center gap-2 flex-wrap">
+                <Link className="entry flex-1" to={url(x)}>
+                  {i + 1}
+                  <Poster m={x} w={92} />
+                  {name(x)} · {date(x) || "TBA"}
+                </Link>
+                {user && date(x) && date(x) <= today && (
+                  <button
+                    className="accent"
+                    aria-label={"Watched " + name(x)}
+                    aria-pressed={!!has("watched", x)}
+                    onClick={() => toggle("watched", x)}
+                  >
+                    {has("watched", x) ? "✓ Watched" : "Mark watched"}
+                  </button>
+                )}
+              </div>
             ))}
           </>
         );
@@ -158,16 +265,32 @@ function Explore({ list, mode }) {
     let pool = unique(list.flatMap(nearby)).filter(
       (m) => !list.some((x) => x.id === m.id),
     );
+    const strength = (seed, m) =>
+      relations(seed, m).reduce(
+        (n, r) =>
+          n +
+          (r === "Franchise"
+            ? 6
+            : r === "Recommended"
+              ? 3
+              : r === "Similar"
+                ? 2
+                : 1),
+        0,
+      );
     if (blend && l) {
       const g = ids(a).find((x) => !ids(b).includes(x)) || ids(a)[0],
         h = ids(b).find((x) => x !== g) || ids(b)[0];
       const joint = await catalog(l, "movie", {
         genre: [g, h].filter(Boolean).join(","),
-      });
+      }).catch(() => ({ results: [] }));
       pool = unique([...joint.results.slice(0, 4), ...pool]).filter(
         (m) => ![a.id, b.id].includes(m.id),
       );
     }
+    const today = indiaDay();
+    pool = pool.filter((m) => !m.adult && date(m) && date(m) <= today);
+    if (!blend) return pool.sort((x, y) => strength(a, y) - strength(a, x));
     if (blend) {
       const candidates = pool.slice(0, 10);
       for (let i = 0; i < candidates.length; i += 3) {
@@ -181,8 +304,8 @@ function Explore({ list, mode }) {
     }
     if (blend) {
       const score = (m) => {
-        const x = relations(a, m).length,
-          y = relations(b, m).length;
+        const x = strength(a, m),
+          y = strength(b, m);
         return 3 * Math.min(x, y) + x + y;
       };
       pool = pool
@@ -195,16 +318,36 @@ function Explore({ list, mode }) {
     <Result q={q}>
       {(pool) => (
         <>
+          {!blend && pool.length > 0 && (
+            <div className="panel">
+              <strong>Closest match · </strong>
+              <Link className="accent" to={url(pool[0])}>
+                {name(pool[0])}
+              </Link>
+              <p className="my-2">{relations(a, pool[0]).join(" · ")}</p>
+              <Link to={"/compare?id=" + a.id + "&id=" + pool[0].id}>
+                Compare these films →
+              </Link>
+            </div>
+          )}
           {blend && pool.length > 0 && (
             <p className="panel">
-              Top blend · {name(pool[0])}
+              Top blend · <Link to={url(pool[0])}>{name(pool[0])}</Link>
               <br />
               {name(a)} → {relations(a, pool[0]).join(", ")}
               <br />
               {name(b)} → {relations(b, pool[0]).join(", ")}
             </p>
           )}
-          <Grid items={pool} />
+          {pool.length ? (
+            <Grid items={pool} />
+          ) : (
+            <p className="panel">
+              {blend
+                ? "No shared matches found. Replace one film to try a different pairing."
+                : "No released recommendations found. Try a different film."}
+            </p>
+          )}
         </>
       )}
     </Result>
@@ -213,10 +356,10 @@ function Explore({ list, mode }) {
 export default function Tools({ mode, title }) {
   const live = useLive().data;
   const [sp, set] = useSearchParams(),
+    limit = mode === "compare" ? 4 : mode === "blend" ? 2 : 1,
     selected = [
       ...new Set(sp.getAll("id").filter((x) => /^\d{1,9}$/.test(x))),
-    ].slice(0, 4),
-    limit = mode === "compare" ? 4 : mode === "blend" ? 2 : 1;
+    ].slice(0, limit);
   const q = useData(["selected", selected], (l) =>
     Promise.all(selected.map((id) => detail(l, "movie", id))),
   );
@@ -234,15 +377,11 @@ export default function Tools({ mode, title }) {
         <Match key={mode} random={mode === "pick-for-me"} />
       ) : (
         <>
-          {!selected.length && (
-            <p className="mb-5">
-              {mode === "movie-map"
-                ? "Choose a movie in a series to see the other films in release order."
-                : limit === 1
-                  ? "Choose a movie to start."
-                  : limit === 2
-                    ? "Choose two different movies to blend."
-                    : "Select two to four different movies."}
+          <p className="mb-5">{guidance[mode]}</p>
+          {limit > 1 && (
+            <p role="status" className="mb-3 text-cyan-300">
+              {selected.length} of {limit} selected
+              {selected.length === 1 ? " · Choose one more film" : ""}
             </p>
           )}
           {selected.length < limit && (
@@ -251,7 +390,7 @@ export default function Tools({ mode, title }) {
               pick={(m) => update([...new Set([...selected, String(m.id)])])}
             />
           )}
-          {!selected.length && (
+          {selected.length < limit && (
             <div className="chips">
               {(mode === "watch-order"
                 ? [
@@ -276,11 +415,13 @@ export default function Tools({ mode, title }) {
                       [155, "The Dark Knight"],
                       [603, "The Matrix"],
                     ]
-              ).map(([id, n]) => (
-                <button key={id} onClick={() => update([id])}>
-                  {n}
-                </button>
-              ))}
+              )
+                .filter(([id]) => !selected.includes(String(id)))
+                .map(([id, n]) => (
+                  <button key={id} onClick={() => update([...selected, id])}>
+                    {n}
+                  </button>
+                ))}
             </div>
           )}
           {!!selected.length && (

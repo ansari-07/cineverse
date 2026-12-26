@@ -2,7 +2,7 @@ import { useState } from "react";
 import { excludedFormats } from "../lib/series";
 import { Link, useSearchParams } from "react-router-dom";
 import Spotlight from "../components/Spotlight";
-import { api, catalog, useData, useLive, clean } from "../lib/api";
+import { image, api, catalog, useData, useLive, clean } from "../lib/api";
 import { genres, languages, regions, parse, moods } from "../lib/engine";
 import { Result, Grid, Notice, SearchBox, Select } from "../components/ui";
 import { useAccount } from "../lib/account";
@@ -208,6 +208,12 @@ export default function Discover({ mode }) {
           </div>
         </>
       )}
+      {mode === "ott" && (
+        <p className="mb-3">
+          Choose a subscription to see what’s streaming in {regions[region]}.
+          Open a title for viewing options.
+        </p>
+      )}
       {live && !f.q && (
         <div className="chips" aria-label="Country of origin">
           <button
@@ -299,6 +305,45 @@ export default function Discover({ mode }) {
         </p>
       ) : (
         <>
+          {mode === "ott" && providers.data?.results?.length > 0 && (
+            <div
+              className="platformStrip"
+              role="group"
+              aria-label="Streaming shortcuts"
+            >
+              <button
+                aria-pressed={!f.provider}
+                onClick={() => change("provider", "")}
+              >
+                All platforms
+              </button>
+              {providers.data.results.slice(0, 10).map((x) => (
+                <button
+                  key={x.provider_id}
+                  aria-pressed={f.provider === String(x.provider_id)}
+                  onClick={() =>
+                    change(
+                      "provider",
+                      f.provider === String(x.provider_id)
+                        ? ""
+                        : String(x.provider_id),
+                    )
+                  }
+                >
+                  {x.logo_path && (
+                    <img
+                      alt=""
+                      width="30"
+                      height="30"
+                      src={image(x.logo_path, 92)}
+                      onError={(e) => (e.currentTarget.hidden = true)}
+                    />
+                  )}
+                  {x.provider_name}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="filters">
             {ott && live && (
               <>
@@ -371,7 +416,7 @@ export default function Discover({ mode }) {
                     No matching titles on this page. Try the next page.
                   </p>
                 ) : (
-                  <Grid items={d.results} />
+                  <Grid items={d.results} region={region} />
                 )}
                 {d.total_pages > 1 && (
                   <div className="flex justify-center items-center gap-4 my-10">

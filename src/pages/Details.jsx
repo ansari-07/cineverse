@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useState } from "react";
 import { seriesParts } from "../lib/movieMap";
 import { useCollection, useData, detail, image } from "../lib/api";
@@ -24,9 +24,15 @@ function MapLink({ movie }) {
   );
 }
 function Providers({ m }) {
+  const [params] = useSearchParams();
+  const selected = params.get("region");
   const { prefs } = useAccount(),
     [r, set] = useState(""),
-    region = r || prefs.region || "IN",
+    region =
+      r ||
+      (Object.hasOwn(regions, selected) ? selected : null) ||
+      prefs.region ||
+      "IN",
     p = m["watch/providers"]?.results?.[region];
   return (
     <div className="panel">

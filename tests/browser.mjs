@@ -46,6 +46,8 @@ try {
   await p.getByLabel("Feature Interstellar").click();
   await p.locator("h1").getByText("Interstellar").waitFor();
   await p.getByLabel("Navigation").click();
+  assert.equal(await p.locator(".directoryGroup a").count(), 11);
+  assert.equal(await p.locator(".directoryGroup").count(), 3);
   await p.locator("dialog").getByText("Movies", { exact: true }).click();
   await p.locator("h1").getByText("Movies").waitFor();
   await open("/discover", "Match by description");
@@ -116,6 +118,10 @@ try {
   await open("/movie-map?id=157336", "Find similar movies →");
   assert.equal(await p.locator("canvas").count(), 0);
   await open("/movie-map?id=693134", "Open details ↗");
+  await p.getByText("Next film →").click();
+  assert.equal(await p.locator(".matchPanel h2").innerText(), "Dune: Part Two");
+  await p.getByText("← Previous film").click();
+  assert.equal(await p.locator(".matchPanel h2").innerText(), "Dune");
   console.log("3D canvas", await p.locator("canvas").count());
   if (process.env.REQUIRE_3D) await p.locator("canvas").waitFor();
   await p.setViewportSize({ width: 1280, height: 850 });
@@ -165,7 +171,11 @@ try {
                 results: {
                   IN: {
                     flatrate: [
-                      { provider_id: 1, provider_name: "Test provider" },
+                      {
+                        provider_id: 1,
+                        provider_name: "Test provider",
+                        logo_path: "/mock.jpg",
+                      },
                     ],
                     link: "https://www.themoviedb.org/movie/693134/watch?locale=IN",
                   },
@@ -173,7 +183,15 @@ try {
               },
             }
           : path === "watch/providers/movie"
-            ? { results: [{ provider_id: 1, provider_name: "Test provider" }] }
+            ? {
+                results: [
+                  {
+                    provider_id: 1,
+                    provider_name: "Test provider",
+                    logo_path: "/mock.jpg",
+                  },
+                ],
+              }
             : { results: [film], total_pages: 2 };
     return r.fulfill({ json });
   });
@@ -196,6 +214,14 @@ try {
   await p.getByRole("button", { name: "Indian movies", exact: true }).waitFor();
   await open("/movie/693134", "Test provider");
   await open("/ott", "Next");
+  await p.getByRole("button", { name: "Test provider" }).click();
+  await p.waitForURL(/provider=1/);
+  await p.getByLabel("Region").selectOption("US");
+  await p.waitForURL(/region=US/);
+  assert.match(
+    await p.locator(".cards a").first().getAttribute("href"),
+    /region=US/,
+  );
   await p.getByText("Next", { exact: true }).click();
   await p.waitForURL(/page=2/);
   assert.deepEqual(errors, []);

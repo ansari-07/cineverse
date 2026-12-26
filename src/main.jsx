@@ -24,6 +24,7 @@ import "@fontsource/bebas-neue";
 import "./style.css";
 import { Account, useAccount } from "./lib/account";
 import { Modal, SearchBox, Loading } from "./components/ui";
+import CineTools from "./components/CineTools";
 import Home from "./pages/Home";
 const Discover = lazy(() => import("./pages/Discover")),
   Details = lazy(() => import("./pages/Details")),
@@ -111,15 +112,17 @@ function Shell() {
           {popup === "Search" ? (
             <SearchBox />
           ) : (
-            <div className="menu">
-              {popup === "Menu" && links(main)}
-              {links({
+            <CineTools
+              labels={{
                 ...labs,
                 watchlist: "Watchlist",
                 favorites: "Favorites",
                 profile: "Profile",
-              })}
-            </div>
+              }}
+              close={() => set("")}
+            >
+              {popup === "Menu" && links(main)}
+            </CineTools>
           )}
         </Modal>
       )}

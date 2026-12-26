@@ -1,8 +1,17 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Grid, Loading, Select } from "../components/ui";
 import { useAccount } from "../lib/account";
-import { genres, languages, regions } from "../lib/engine";
+import { Search, Shuffle } from "lucide-react";
+import {
+  genres,
+  languages,
+  regions,
+  kind,
+  name,
+  date,
+  url,
+} from "../lib/engine";
 function Auth({ mode }) {
   const { db, user } = useAccount(),
     loc = useLocation(),
@@ -108,13 +117,139 @@ function Auth({ mode }) {
     </div>
   );
 }
+function Library({ mode }) {
+  const { group } = useAccount();
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const [type, setType] = useState("");
+  const [sort, setSort] = useState("recent");
+  const [unseen, setUnseen] = useState(false);
+  const favorites = mode === "favorites";
+  const title = favorites ? "Favorites" : "Watchlist";
+  const items = group(mode).map((r) => r.item);
+  const watched = new Set(group("watched").map((r) => url(r.item)));
+  const term = query.trim().toLocaleLowerCase();
+  const filtered = items.filter(
+    (m) =>
+      (!type || kind(m) === type) &&
+      (!unseen || !watched.has(url(m))) &&
+      name(m).toLocaleLowerCase().includes(term),
+  );
+  if (sort === "title") filtered.sort((a, b) => name(a).localeCompare(name(b)));
+  if (sort === "release")
+    filtered.sort((a, b) => date(b).localeCompare(date(a)));
+  if (sort === "rating")
+    filtered.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
+  const picks = filtered.filter((m) => !watched.has(url(m)));
+  function clear() {
+    setQuery("");
+    setType("");
+    setSort("recent");
+    setUnseen(false);
+  }
+  return (
+    <>
+      <div className="line flex-wrap">
+        <h1>{title}</h1>
+        <Link className="accent" to={favorites ? "/watchlist" : "/favorites"}>
+          {favorites ? "Watchlist" : "Favorites"} ↗
+        </Link>
+      </div>
+      {!items.length ? (
+        <div className="panel">
+          <h2>Your {title.toLowerCase()} is empty</h2>
+          <p className="my-3">
+            {favorites
+              ? "Open a movie or show and mark it as a favorite."
+              : "Tap the bookmark on a title to save it for later."}
+          </p>
+          <Link to="/discover">Explore titles →</Link>
+        </div>
+      ) : (
+        <>
+          <div className="search mt-5">
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              aria-label={"Search " + title}
+              placeholder={"Search " + title.toLowerCase()}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          <div className="filters">
+            <Select
+              label="Format"
+              value={type}
+              options={{ movie: "Movies", tv: "TV & series" }}
+              onChange={setType}
+            />
+            <Select
+              label="Sort by"
+              all={false}
+              value={sort}
+              options={{
+                recent: "Recently added",
+                title: "Title A–Z",
+                release: "Newest release",
+                rating: "Highest TMDB rating",
+              }}
+              onChange={setSort}
+            />
+          </div>
+          <div className="line flex-wrap mb-5">
+            <span role="status">
+              {filtered.length} of {items.length} titles
+            </span>
+            <button
+              className={unseen ? "btn" : "btn ghost"}
+              aria-pressed={unseen}
+              onClick={() => setUnseen(!unseen)}
+            >
+              Unwatched only
+            </button>
+            {(type || query || unseen || sort !== "recent") && (
+              <button className="accent" onClick={clear}>
+                Reset
+              </button>
+            )}
+            {picks.length > 0 && (
+              <button
+                className="btn"
+                onClick={() =>
+                  navigate(url(picks[Math.floor(Math.random() * picks.length)]))
+                }
+              >
+                <Shuffle size={17} /> Pick an unwatched title
+              </button>
+            )}
+          </div>
+          {filtered.length ? (
+            <Grid items={filtered} />
+          ) : (
+            <p className="panel">
+              No matches. Reset the filters to see all saved titles.
+            </p>
+          )}
+        </>
+      )}
+    </>
+  );
+}
 function Profile() {
-  const { db, user, prefs, group, save, busy, notify, toggle } = useAccount(),
+  const { db, user, prefs, group, save, busy, notify } = useAccount(),
     nav = useNavigate();
   const [gs, set] = useState(prefs.genres || []),
     [language, lang] = useState(prefs.language || ""),
     [region, reg] = useState(prefs.region || "IN");
   const [tab, choose] = useState("watched");
+  const activity = useRef(null);
+  const counts = [
+    ["watchlist", "Watchlist"],
+    ["favorites", "Favorites"],
+    ["watched", "Watched"],
+    ["ratings", "My ratings"],
+  ];
   return (
     <>
       <div className="line">
@@ -130,9 +265,36 @@ function Profile() {
         </button>
       </div>
       <p>{user.email}</p>
-      <div className="my-5 flex gap-5">
-        <Link to="/watchlist">Watchlist</Link>
-        <Link to="/favorites">Favorites</Link>
+      <div className="my-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {counts.map(([id, label]) => {
+          const content = (
+            <>
+              <strong className="text-2xl text-cyan-300">
+                {group(id).length}
+              </strong>
+              <span>{label} ↗</span>
+            </>
+          );
+          const cls =
+            "flex flex-col items-start gap-1 rounded-xl border border-white/10 bg-white/5 p-4 text-left hover:border-violet-400";
+          return id === "watchlist" || id === "favorites" ? (
+            <Link key={id} className={cls} to={"/" + id}>
+              {content}
+            </Link>
+          ) : (
+            <button
+              key={id}
+              className={cls}
+              onClick={() => {
+                choose(id);
+                activity.current?.focus();
+                activity.current?.scrollIntoView({ block: "start" });
+              }}
+            >
+              {content}
+            </button>
+          );
+        })}
       </div>
       <form
         className="panel"
@@ -219,7 +381,7 @@ function Profile() {
         />
         <button>Create</button>
       </form>
-      <div className="chips">
+      <div className="chips" ref={activity} tabIndex={-1}>
         {[
           ["watched", "History"],
           ["ratings", "My ratings"],
@@ -274,7 +436,7 @@ function Profile() {
   );
 }
 export default function Member({ mode }) {
-  const { loading, group } = useAccount();
+  const { loading } = useAccount();
   if (!["watchlist", "favorites", "profile"].includes(mode))
     return <Auth mode={mode} />;
   return (
@@ -284,10 +446,7 @@ export default function Member({ mode }) {
       ) : mode === "profile" ? (
         <Profile />
       ) : (
-        <>
-          <h1>{mode === "favorites" ? "Favorites" : "Watchlist"}</h1>
-          <Grid items={group(mode).map((r) => r.item)} />
-        </>
+        <Library mode={mode} key={mode} />
       )}
     </div>
   );

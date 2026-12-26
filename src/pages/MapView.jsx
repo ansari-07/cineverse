@@ -34,6 +34,13 @@ export default function MapView({ seed, parts, title }) {
     rotate(false);
   };
   const center = parts.findIndex((m) => m.id === seed.id) + 1;
+  const position = edge?.position || center;
+  function selectFilm(number) {
+    if (number === center) return change(0);
+    const offset = number < center ? number - 1 : number - 2;
+    go(Math.floor(offset / 6));
+    change((offset % 6) + 1);
+  }
   const tint = (i) =>
     !i ? "#8b5cf6" : visible[i - 1].position < center ? "#22d3ee" : "#fbbf24";
   useEffect(() => {
@@ -181,7 +188,14 @@ export default function MapView({ seed, parts, title }) {
         <h2>{title}</h2>
         {order}
       </div>
-      <p className="my-4">Release order · {parts.length} films</p>
+      <div className="line flex-wrap my-4">
+        <p>Release order · {parts.length} films</p>
+        <div className="flex gap-3 text-sm">
+          <span className="text-cyan-300">● Earlier</span>
+          <span className="text-violet-300">● Center</span>
+          <span className="text-amber-300">● Later</span>
+        </div>
+      </div>
       <div className="line mb-3">
         <p className="text-sm">
           {flat ? "Choose a connection" : "Drag to orbit · Tap a movie"}
@@ -243,6 +257,22 @@ export default function MapView({ seed, parts, title }) {
           ) : (
             <p>Select a film to see what connects it to {name(seed)}.</p>
           )}
+          <div className="flex gap-2 items-center justify-between text-sm">
+            <button
+              className="py-3 accent"
+              disabled={position <= 1}
+              onClick={() => selectFilm(position - 1)}
+            >
+              ← Previous film
+            </button>
+            <button
+              className="py-3 accent"
+              disabled={position >= parts.length}
+              onClick={() => selectFilm(position + 1)}
+            >
+              Next film →
+            </button>
+          </div>
           <Link to={url(active)}>Open details ↗</Link>
         </div>
       </div>

@@ -22,6 +22,7 @@ export function Modal({ title, close, children }) {
   }, []);
   return (
     <dialog
+      aria-label={title}
       ref={ref}
       onCancel={close}
       onClick={(e) => e.target === ref.current && close()}
@@ -101,7 +102,7 @@ export function Save({ m, table = "watchlist", children, cls = "" }) {
     </button>
   );
 }
-export function Card({ m, premiere = false }) {
+export function Card({ m, premiere = false, region }) {
   return (
     <article
       className="card"
@@ -113,7 +114,9 @@ export function Card({ m, premiere = false }) {
         );
       }}
     >
-      <Link to={url(m)}>
+      <Link
+        to={url(m) + (region ? "?region=" + encodeURIComponent(region) : "")}
+      >
         <div className="cover">
           <Poster m={m} />
           <Rating m={m} />
@@ -139,11 +142,11 @@ export function Card({ m, premiere = false }) {
     </article>
   );
 }
-export function Grid({ items }) {
+export function Grid({ items, region }) {
   return items?.length ? (
     <div className="cards">
       {items.map((m) => (
-        <Card key={url(m)} m={m} />
+        <Card key={url(m)} m={m} region={region} />
       ))}
     </div>
   ) : (
