@@ -218,6 +218,7 @@ try {
   await p.waitForURL(/provider=1/);
   await p.getByLabel("Region").selectOption("US");
   await p.waitForURL(/region=US/);
+  await p.locator('.cards a[href*="region=US"]').first().waitFor();
   assert.match(
     await p.locator(".cards a").first().getAttribute("href"),
     /region=US/,
