@@ -60,3 +60,21 @@ test("TV genres, series names, air dates and scoped history", () => {
   );
   assert.deepEqual(shortlist([m], f, {}, [{ table: "watched", item: m }]), []);
 });
+test("a premiere becomes eligible at India midnight for movies and series", (t) => {
+  t.mock.timers.enable({
+    apis: ["Date"],
+    now: Date.parse("2026-12-31T18:29:59Z"),
+  });
+  const titles = [
+    { id: 1, title: "Movie", release_date: "2027-01-01", genre_ids: [18] },
+    { id: 2, name: "Series", first_air_date: "2027-01-01", genre_ids: [18] },
+    { id: 3, title: "Later", release_date: "2027-01-02", genre_ids: [18] },
+  ];
+  const eligible = () =>
+    shortlist(titles, {}, {}, [])
+      .map((m) => m.id)
+      .sort();
+  assert.deepEqual(eligible(), []);
+  t.mock.timers.tick(1000);
+  assert.deepEqual(eligible(), [1, 2]);
+});

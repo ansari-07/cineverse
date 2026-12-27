@@ -1,3 +1,4 @@
+import { indiaDay } from "../lib/releases.js";
 import Upcoming from "../components/Upcoming";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
@@ -220,7 +221,7 @@ async function indianMovies() {
         with_original_language: lang,
         sort_by: "popularity.desc",
         "vote_count.gte": 3,
-        "primary_release_date.lte": new Date().toISOString().slice(0, 10),
+        "primary_release_date.lte": indiaDay(),
       });
       return [
         lang,

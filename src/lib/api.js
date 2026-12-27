@@ -1,3 +1,4 @@
+import { indiaDay } from "./releases.js";
 import { classify } from "./format.js";
 import { excludedFormats, seriesMoods, streamingNetworks } from "./series";
 import { useQuery } from "@tanstack/react-query";
@@ -162,7 +163,7 @@ export async function catalog(live, t = "movie", f = {}, page = 1) {
     watch_region: region,
     with_watch_providers: provider,
     with_watch_monetization_types: region ? "flatrate" : undefined,
-    [field + ".lte"]: year ? undefined : new Date().toISOString().slice(0, 10),
+    [field + ".lte"]: year ? undefined : indiaDay(),
   });
   return mood
     ? { ...result, results: rank(result.results, {}, [], mood) }

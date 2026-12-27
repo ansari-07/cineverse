@@ -1,3 +1,4 @@
+import { indiaDay } from "./releases.js";
 import { seriesMoods } from "./series.js";
 import {
   name,
@@ -62,13 +63,7 @@ export function criteria(f) {
     f.avoidHorror && "No horror",
   ].filter(Boolean);
 }
-export function shortlist(
-  list,
-  f,
-  prefs,
-  rows,
-  today = new Date().toISOString().slice(0, 10),
-) {
+export function shortlist(list, f, prefs, rows, today = indiaDay()) {
   return rank(
     list.filter((m) => {
       const g = ids(m);
