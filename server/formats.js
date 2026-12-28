@@ -10,7 +10,7 @@ async function lookup(row, headers) {
     try {
       const res = await fetch(
         "https://api.themoviedb.org/3/tv/" + row.id + "?language=en-US",
-        { headers, signal: AbortSignal.timeout(2400) },
+        { headers, redirect: "error", signal: AbortSignal.timeout(2400) },
       );
       if (!res.ok) return null;
       return classify(await res.json());

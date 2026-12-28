@@ -41,16 +41,34 @@ for (const k of [
 ])
   allowed[k] = /^\d{4}-\d\d-\d\d$/;
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
   const send = (s, data) => {
     res.statusCode = s;
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify(data));
   };
-  if (req.method !== "GET") return send(405, { error: "GET only" });
-  const params = new URL(req.url, "http://local").searchParams,
-    path = params.get("path"),
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return send(405, { error: "GET only" });
+  }
+  if (typeof req.url !== "string") return send(400, { error: "Invalid URL" });
+  if (Buffer.byteLength(req.url) > 4096)
+    return send(414, { error: "Request URL too long" });
+  let params;
+  try {
+    params = new URL(req.url, "http://local").searchParams;
+  } catch {
+    return send(400, { error: "Invalid URL" });
+  }
+  if (params.getAll("path").length !== 1)
+    return send(400, { error: "Exactly one endpoint is required" });
+  const path = params.get("path"),
     token = process.env.TMDB_READ_TOKEN;
-  if (path === "status") return send(200, { live: !!token });
+  if (path === "status") {
+    if (params.size !== 1)
+      return send(400, { error: "Invalid status request" });
+    return send(200, { live: !!token });
+  }
   params.delete("path");
   if (!route.test(path) || params.size > 18)
     return send(400, { error: "Invalid endpoint" });
@@ -76,6 +94,7 @@ export default async function handler(req, res) {
       "https://api.themoviedb.org/3/" + path + "?" + params,
       {
         headers: { Authorization: "Bearer " + token },
+        redirect: "error",
         signal: AbortSignal.timeout(8500),
       },
     );
@@ -83,7 +102,7 @@ export default async function handler(req, res) {
       return send(r.status, {
         error:
           r.status === 401
-            ? "Check the server TMDB token."
+            ? "Catalog unavailable."
             : r.status === 404
               ? "Title not found."
               : r.status === 429

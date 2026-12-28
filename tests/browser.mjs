@@ -1,7 +1,14 @@
 import { preview } from "vite";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-const server = await preview({ preview: { port: 5173, strictPort: true } });
+import { readFileSync } from "node:fs";
+const config = JSON.parse(readFileSync("vercel.json", "utf8"));
+const headers = Object.fromEntries(
+  config.headers[0].headers.map(({ key, value }) => [key, value]),
+);
+const server = await preview({
+  preview: { port: 5173, strictPort: true, headers },
+});
 const b = await chromium.launch({
   executablePath: process.env.CHROME_PATH,
   args: process.env.CI_CHROME
@@ -21,15 +28,34 @@ try {
   p.setDefaultTimeout(10000);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
+  await p.addInitScript(() =>
+    document.addEventListener(
+      "securitypolicyviolation",
+      (e) =>
+        (window.__cspViolations = [
+          ...(window.__cspViolations || []),
+          e.violatedDirective,
+        ]),
+    ),
+  );
   await p.route("https://image.tmdb.org/**", (r) => r.abort());
   async function open(path, s) {
-    await p.goto("http://localhost:5173" + path);
+    const response = await p.goto("http://localhost:5173" + path);
+    assert.equal(
+      response.headers()["content-security-policy"],
+      headers["Content-Security-Policy"],
+    );
     await p.getByText(s, { exact: true }).first().waitFor();
     assert.equal(
       await p.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 1,
       ),
       false,
+      path,
+    );
+    assert.deepEqual(
+      await p.evaluate(() => window.__cspViolations || []),
+      [],
       path,
     );
     console.log("OK", path);
@@ -142,6 +168,13 @@ try {
   await p.waitForTimeout(700);
   if (process.env.SNAP) await p.screenshot({ path: process.env.SNAP });
   // Exercise configured UI with isolated network responses. No live account needed.
+  await p.route("https://www.youtube-nocookie.com/embed/**", (r) =>
+    r.fulfill({
+      status: 200,
+      contentType: "text/html",
+      body: "<p>Trailer fixture</p>",
+    }),
+  );
   await p.route("**/api/catalog?*", (r) => {
     const u = new URL(r.request().url()),
       path = u.searchParams.get("path");
@@ -181,6 +214,11 @@ try {
         : path === "movie/693134"
           ? {
               ...film,
+              videos: {
+                results: [
+                  { site: "YouTube", type: "Trailer", key: "abcdefghijk" },
+                ],
+              },
               "watch/providers": {
                 results: {
                   IN: {
@@ -227,6 +265,13 @@ try {
   await p.waitForURL(/origin=IN&lang=bn/);
   await p.getByRole("button", { name: "Indian movies", exact: true }).waitFor();
   await open("/movie/693134", "Test provider");
+  await p.getByRole("button", { name: "Watch trailer" }).first().click();
+  await p
+    .frameLocator('iframe[title="Trailer"]')
+    .getByText("Trailer fixture")
+    .waitFor();
+  assert.deepEqual(await p.evaluate(() => window.__cspViolations || []), []);
+  await p.keyboard.press("Escape");
   await open("/ott", "Next");
   await p.getByRole("button", { name: "Test provider" }).click();
   await p.waitForURL(/provider=1/);
