@@ -222,7 +222,9 @@ export function SearchBox({
   broadcast = false,
 }) {
   const [v, set] = useState(initial),
-    q = useDelay(v.trim()),
+    query = v.trim(),
+    q = useDelay(query),
+    current = !!query && q === query,
     nav = useNavigate(),
     [open, show] = useState(false);
   const data = useData(
@@ -235,7 +237,7 @@ export function SearchBox({
           ),
         )
       ).flatMap((d) => d.results.slice(0, 4)),
-    !!q && open,
+    current && open,
   );
   return (
     <div className="relative">
@@ -245,7 +247,7 @@ export function SearchBox({
           e.preventDefault();
           show(false);
           if (pick) {
-            if (q === v.trim() && data.data?.length) {
+            if (current && data.data?.length) {
               pick(data.data[0]);
               set("");
             } else show(true);
@@ -270,7 +272,7 @@ export function SearchBox({
         />
         {!pick && <button>Search</button>}
       </form>
-      {open && v.trim() && (
+      {open && query && (
         <div className="suggest">
           <button
             className="float-right"
@@ -279,25 +281,29 @@ export function SearchBox({
           >
             <X size={18} />
           </button>
-          {data.isError
-            ? data.error.message
-            : data.data?.length === 0
-              ? "No matches"
-              : data.data?.map((m) => (
-                  <button
-                    key={url(m)}
-                    onClick={() => {
-                      show(false);
-                      if (pick) {
-                        pick(m);
-                        set("");
-                      } else nav(url(m));
-                    }}
-                  >
-                    <Poster m={m} w={92} />
-                    {name(m)} · {date(m).slice(0, 4)} ({kind(m)})
-                  </button>
-                )) || "Searching…"}
+          {!current || data.isPending ? (
+            <span role="status">Searching…</span>
+          ) : data.isError ? (
+            data.error.message
+          ) : data.data?.length === 0 ? (
+            "No matches"
+          ) : (
+            data.data?.map((m) => (
+              <button
+                key={url(m)}
+                onClick={() => {
+                  show(false);
+                  if (pick) {
+                    pick(m);
+                    set("");
+                  } else nav(url(m));
+                }}
+              >
+                <Poster m={m} w={92} />
+                {name(m)} · {date(m).slice(0, 4)} ({kind(m)})
+              </button>
+            ))
+          )}
         </div>
       )}
     </div>

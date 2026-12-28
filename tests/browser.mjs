@@ -50,6 +50,20 @@ try {
   assert.equal(await p.locator(".directoryGroup").count(), 3);
   await p.locator("dialog").getByText("Movies", { exact: true }).click();
   await p.locator("h1").getByText("Movies").waitFor();
+  await open("/blend", "Blend AI");
+  const search = p.getByRole("textbox", { name: "Search titles" });
+  const choices = p.locator(".suggest button:not([aria-label])");
+  await search.fill("Dune");
+  await choices.filter({ hasText: "Dune" }).first().waitFor();
+  await search.fill("Interstellar");
+  assert.equal(
+    await choices.count(),
+    0,
+    "Previous title is no longer tappable",
+  );
+  await p.locator(".suggest [role=status]").waitFor();
+  await choices.filter({ hasText: "Interstellar" }).first().click();
+  await p.waitForURL("**/blend?id=157336");
   await open("/discover", "Match by description");
   await p.getByLabel("Describe a movie").fill("sci-fi under 2 hours");
   await p.getByText("Match by description").click();
