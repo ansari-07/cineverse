@@ -24,7 +24,10 @@ const b = await chromium.launch({
     : [],
 });
 try {
-  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  const p = await b.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+  });
   p.setDefaultTimeout(10000);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
@@ -81,6 +84,24 @@ try {
   const choices = p.locator(".suggest button:not([aria-label])");
   await search.fill("Dune");
   await choices.filter({ hasText: "Dune" }).first().waitFor();
+  await p.locator("h1").tap();
+  await p.locator(".suggest").waitFor({ state: "hidden" });
+  assert.equal(
+    await search.inputValue(),
+    "Dune",
+    "Outside tap preserves search",
+  );
+  await search.tap();
+  await choices.filter({ hasText: "Dune" }).first().waitFor();
+  await choices.first().focus();
+  await p.keyboard.press("Escape");
+  await p.locator(".suggest").waitFor({ state: "hidden" });
+  assert.equal(
+    await search.evaluate((el) => document.activeElement === el),
+    true,
+  );
+  await search.tap();
+  await choices.filter({ hasText: "Dune" }).first().waitFor();
   await search.fill("Interstellar");
   assert.equal(
     await choices.count(),
@@ -91,6 +112,11 @@ try {
   await choices.filter({ hasText: "Interstellar" }).first().click();
   await p.waitForURL("**/blend?id=157336");
   await open("/discover", "Match by description");
+  await p.getByLabel("Search titles").fill("Dune");
+  await choices.filter({ hasText: "Dune" }).first().waitFor();
+  await choices.last().focus();
+  await p.keyboard.press("Tab");
+  await p.locator(".suggest").waitFor({ state: "hidden" });
   await p.getByLabel("Describe a movie").fill("sci-fi under 2 hours");
   await p.getByText("Match by description").click();
   await p.getByText("≤ 120 min").waitFor();

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ChevronLeft,
@@ -227,6 +227,21 @@ export function SearchBox({
     current = !!query && q === query,
     nav = useNavigate(),
     [open, show] = useState(false);
+  const root = useRef(null),
+    input = useRef(null),
+    suggestionsId = useId();
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event) => {
+      if (!root.current?.contains(event.target)) show(false);
+    };
+    document.addEventListener("pointerdown", outside, true);
+    return () => document.removeEventListener("pointerdown", outside, true);
+  }, [open]);
+  const dismiss = () => {
+    input.current?.focus();
+    show(false);
+  };
   const data = useData(
     ["suggest", q, type, broadcast],
     async (l) =>
@@ -240,7 +255,24 @@ export function SearchBox({
     current && open,
   );
   return (
-    <div className="relative">
+    <div
+      className="relative"
+      ref={root}
+      onBlur={(event) => {
+        if (
+          event.relatedTarget &&
+          !event.currentTarget.contains(event.relatedTarget)
+        )
+          show(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open && query) {
+          event.preventDefault();
+          event.stopPropagation();
+          dismiss();
+        }
+      }}
+    >
       <form
         className="search"
         onSubmit={(e) => {
@@ -257,7 +289,9 @@ export function SearchBox({
       >
         <Search size={19} />
         <input
+          ref={input}
           aria-label="Search titles"
+          aria-controls={open && query ? suggestionsId : undefined}
           maxLength={120}
           placeholder={pick ? "Search for a movie…" : "Search titles…"}
           value={v}
@@ -266,18 +300,21 @@ export function SearchBox({
             show(true);
           }}
           onFocus={() => show(true)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") show(false);
-          }}
+          onClick={() => show(true)}
         />
         {!pick && <button>Search</button>}
       </form>
       {open && query && (
-        <div className="suggest">
+        <div
+          className="suggest"
+          id={suggestionsId}
+          role="group"
+          aria-label="Title suggestions"
+        >
           <button
             className="float-right"
             aria-label="Dismiss suggestions"
-            onClick={() => show(false)}
+            onClick={dismiss}
           >
             <X size={18} />
           </button>
