@@ -37,6 +37,7 @@ export function seriesIntent(input) {
 export const streamingNetworks = [
   2139, // hoichoi
   3919, // Disney+ Hotstar
+  8036, // JioHotstar (current TMDB network, keep legacy Hotstar as well)
   2646, // SonyLIV
   2532, // Voot
   4008, // JioCinema

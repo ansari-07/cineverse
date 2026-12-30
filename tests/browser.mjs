@@ -214,6 +214,31 @@ try {
       backdrop_path: "/art.jpg",
     };
     const lang = u.searchParams.get("with_original_language");
+    if (path === "discover/tv" && u.searchParams.get("format") === "series") {
+      const networks = u.searchParams.get("with_networks")?.split("|") || [];
+      const indianSeries =
+        networks.includes("8036") &&
+        networks.includes("3919") &&
+        u.searchParams.get("with_origin_country") === "IN" &&
+        u.searchParams.get("watch_region") === "IN";
+      return r.fulfill({
+        json: {
+          results: indianSeries
+            ? [
+                {
+                  id: 346973,
+                  name: "JioHotstar series fixture",
+                  first_air_date: "2026-01-01",
+                  original_language: "hi",
+                  vote_average: 8,
+                  genre_ids: [18],
+                },
+              ]
+            : [],
+          total_pages: 1,
+        },
+      });
+    }
     if (
       path === "discover/movie" &&
       lang &&
@@ -310,6 +335,18 @@ try {
   );
   await p.getByText("Next", { exact: true }).click();
   await p.waitForURL(/page=2/);
+  await p.setViewportSize({ width: 390, height: 844 });
+  await open("/web-series", "Pick a series");
+  await p.getByRole("button", { name: "Indian series" }).tap();
+  await p.waitForURL(/origin=IN/);
+  await p.locator(".cards a[href^='/tv/346973']").first().waitFor();
+  assert.equal(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth > innerWidth + 1,
+    ),
+    false,
+  );
+  console.log("OK Indian series includes both Hotstar networks");
   assert.deepEqual(errors, []);
 } finally {
   await b.close();

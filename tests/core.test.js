@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { parse, rank, relations } from "../src/lib/engine.js";
 import { shelf } from "../src/lib/editorial.js";
+import { streamingNetworks } from "../src/lib/series.js";
 import handler from "../api/catalog.js";
 test("interprets English filters and ranks unseen movies", () => {
   assert.deepEqual(parse("Hindi comedy under 2 hours from 2018"), {
@@ -90,7 +91,11 @@ test("catalog forwards only supported filters and authenticates on the server", 
         "credits,videos,similar,recommendations,watch/providers,keywords",
     },
     { path: "search/movie", query: "A & B" },
-    { path: "discover/tv", with_networks: "2139|213|1024", without_genres: "10763,10764" },
+    {
+      path: "discover/tv",
+      with_networks: streamingNetworks.join("|"),
+      without_genres: "10763,10764",
+    },
   ]) {
     const res = {
       setHeader() {},
@@ -107,8 +112,17 @@ test("catalog forwards only supported filters and authenticates on the server", 
     assert.equal(auth, "Bearer local-test-value");
     assert.equal(url.pathname, "/3/" + params.path);
     assert.equal(url.searchParams.get("include_adult"), "false");
+    if (params.with_networks) {
+      assert.equal(url.searchParams.get("with_networks"), params.with_networks);
+    }
     assert.ok(!url.href.includes("local-test-value"));
   }
+});
+test("web-series catalog includes new and legacy Hotstar original networks", () => {
+  assert.ok(streamingNetworks.includes(8036));
+  assert.ok(streamingNetworks.includes(3919));
+  assert.equal(new Set(streamingNetworks).size, streamingNetworks.length);
+  assert.ok(streamingNetworks.length <= 24);
 });
 import { mixCinema } from "../src/lib/india.js";
 test("Indian cinema rotates languages and handles sparse feeds", () => {
