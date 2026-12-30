@@ -9,7 +9,7 @@ export const movieGenres = [
 ];
 const validTime = (value) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value || "");
 export const defaults = {
-  budget: 240,
+  budget: 300,
   count: 2,
   interval: 15,
   genre: "",

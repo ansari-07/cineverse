@@ -51,7 +51,9 @@ async function loadCandidates(live, f, shared) {
     };
     const pages = await Promise.allSettled([
       catalog(true, "movie", args, 1),
-      catalog(true, "movie", args, 2),
+      f.count === 2
+        ? catalog(true, "movie", { ...args, max: Math.floor(args.max / 2) }, 1)
+        : catalog(true, "movie", args, 2),
     ]);
     if (pages.every((p) => p.status === "rejected")) throw pages[0].reason;
     movies = unique(

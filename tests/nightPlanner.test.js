@@ -25,7 +25,11 @@ const options = { today };
 test("exact double-feature budget includes intermission and avoids duplicate films", () => {
   const a = movie(1, 100),
     b = movie(2, 125);
-  const fits = buildPlans([a, a, b, movie(3, 126)], defaults, options);
+  const fits = buildPlans(
+    [a, a, b, movie(3, 126)],
+    { ...defaults, budget: 240 },
+    options,
+  );
   assert.equal(fits.length, 1);
   assert.equal(fits[0].total, 240);
   assert.equal(fits[0].spare, 0);
@@ -91,5 +95,5 @@ test("share links preserve exact ordering, time and budget and reject ambiguous 
   assert.equal(timeLabel("22:00", 351), "03:51 (+1 day)");
   assert.equal(durationLabel(0), "0m");
   assert.equal(durationLabel(120), "2h");
-  assert.equal(normalizeFilters({ budget: 999 }).budget, 240);
+  assert.equal(normalizeFilters({ budget: 999 }).budget, 300);
 });
