@@ -69,8 +69,9 @@ try {
   assert.equal(
     await p.locator(".iv-canvas canvas").count(),
     0,
-    "Mobile starts with static portal",
+    "Mobile uses lightweight cinematic art",
   );
+  await p.locator(".iv-intro .iv-artwork img").evaluate((img) => img.decode());
   await p.getByRole("button", { name: "Enter the worlds" }).tap();
   await p.getByRole("button", { name: "Go to Web series" }).tap();
   await p.waitForFunction(
@@ -116,9 +117,10 @@ try {
         .querySelector('[aria-label="Go to Thriller"]')
         ?.getAttribute("aria-current") === "step",
   );
-  await d.getByRole("button", { name: "Pause 3D" }).click();
+  await d.getByRole("button", { name: "Pause motion" }).click();
+  assert.equal(await d.locator(".iv").getAttribute("data-motion"), "off");
   assert.equal(await d.locator(".iv-canvas canvas").count(), 0);
-  await d.getByRole("button", { name: "Enable 3D" }).click();
+  await d.getByRole("button", { name: "Enable motion" }).click();
   await d.locator(".iv-canvas[data-rendered=true] canvas").waitFor();
   await d.close();
   const r = await b.newPage({
@@ -127,7 +129,7 @@ try {
   });
   await r.route("https://image.tmdb.org/**", (route) => route.abort());
   await r.goto("http://localhost:5173/immersive");
-  await r.getByRole("button", { name: "Enable 3D" }).waitFor();
+  await r.getByRole("button", { name: "Enable motion" }).waitFor();
   assert.equal(await r.locator(".iv-canvas canvas").count(), 0);
   await r.close();
   const noGl = await b.newPage({ viewport: { width: 1440, height: 900 } });
@@ -140,8 +142,14 @@ try {
   });
   await noGl.goto("http://localhost:5173/immersive");
   await noGl
-    .getByText("3D unavailable on this device.", { exact: false })
+    .getByRole("heading", { name: "Cinema beyond the screen." })
     .waitFor();
+  await noGl.locator(".iv-artwork img").first().waitFor();
+  await noGl
+    .locator(".iv-artwork img")
+    .first()
+    .evaluate((img) => img.decode());
+  assert.equal(await noGl.locator(".iv-canvas canvas").count(), 0);
   await noGl.getByRole("link", { name: "Explore Sci-fi" }).waitFor();
   await noGl.close();
   console.log("OK Desktop 3D, pause/resume, reduced motion and WebGL fallback");

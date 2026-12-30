@@ -1198,13 +1198,17 @@ footer p {
   color: #f6f3ff;
   border: 1px solid #9b82ff55;
   border-radius: 13px;
-  background: radial-gradient(ellipse at 95% 20%, #2c2150, #161421 75%);
+  background:
+    linear-gradient(90deg, #151221f5 0%, #151221d9 45%, #1a123f38 100%),
+    url("/immersive/cosmos.webp") center 57% / cover;
   min-height: 74px;
 }
 .immersive-entry:hover {
   color: white;
   border-color: #b6a0ff;
-  background: #2b2242;
+  background:
+    linear-gradient(90deg, #211a38ed 0%, #211a38be 45%, #3c238d45 100%),
+    url("/immersive/cosmos.webp") center 57% / cover;
 }
 .immersive-entry-icon {
   border: 1px solid #9b82ff67;
