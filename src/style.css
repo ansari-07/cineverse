@@ -1188,3 +1188,47 @@ footer p {
     bottom: 8px;
   }
 }
+
+.immersive-entry {
+  margin: 18px 0 25px;
+  padding: 17px 21px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #f6f3ff;
+  border: 1px solid #9b82ff55;
+  border-radius: 13px;
+  background: radial-gradient(ellipse at 95% 20%, #2c2150, #161421 75%);
+  min-height: 74px;
+}
+.immersive-entry:hover {
+  color: white;
+  border-color: #b6a0ff;
+  background: #2b2242;
+}
+.immersive-entry-icon {
+  border: 1px solid #9b82ff67;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: #c5b5ff;
+  background: #2f2448;
+}
+.immersive-entry strong {
+  display: block;
+  font-size: clamp(1.01rem, 2vw, 1.22rem);
+}
+.immersive-entry small {
+  display: block;
+  color: #c4bcd8;
+  font-size: 0.78rem;
+  margin-top: 4px;
+}
+.immersive-entry > svg:last-child {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: #c5b5ff;
+}

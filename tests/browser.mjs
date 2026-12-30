@@ -64,6 +64,88 @@ try {
     console.log("OK", path);
   }
   await open("/", "Editor’s picks");
+  await p.getByRole("link", { name: /Enter the Cinematic Universe/ }).tap();
+  await p.getByRole("heading", { name: "Cinema beyond the screen." }).waitFor();
+  assert.equal(
+    await p.locator(".iv-canvas canvas").count(),
+    0,
+    "Mobile starts with static portal",
+  );
+  await p.getByRole("button", { name: "Enter the worlds" }).tap();
+  await p.getByRole("button", { name: "Go to Web series" }).tap();
+  await p.waitForFunction(
+    () =>
+      document
+        .querySelector('[aria-label="Go to Web series"]')
+        ?.getAttribute("aria-current") === "step",
+  );
+  await p
+    .locator("#world-series")
+    .getByRole("link", { name: "Explore Web series" })
+    .tap();
+  await p.waitForURL("**/web-series?region=IN");
+  await p.goto("http://localhost:5173/immersive");
+  await p.getByRole("heading", { name: "Cinema beyond the screen." }).waitFor();
+  assert.equal(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth > innerWidth + 1,
+    ),
+    false,
+  );
+  await p.getByRole("link", { name: "Classic mode", exact: true }).click();
+  await p.waitForURL("**/");
+  await p.locator(".hero h1").waitFor();
+  console.log(
+    "OK Immersive Mode mobile entry, world navigation and classic return",
+  );
+  const d = await b.newPage({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: "no-preference",
+  });
+  d.on("pageerror", (e) => errors.push(e.message));
+  await d.route("https://image.tmdb.org/**", (r) => r.abort());
+  await d.goto("http://localhost:5173/immersive");
+  await d
+    .locator(".iv-canvas[data-rendered=true] canvas")
+    .waitFor({ timeout: 20000 });
+  await d.getByRole("button", { name: "Enter the worlds" }).click();
+  await d.getByRole("button", { name: "Go to Thriller" }).click();
+  await d.waitForFunction(
+    () =>
+      document
+        .querySelector('[aria-label="Go to Thriller"]')
+        ?.getAttribute("aria-current") === "step",
+  );
+  await d.getByRole("button", { name: "Pause 3D" }).click();
+  assert.equal(await d.locator(".iv-canvas canvas").count(), 0);
+  await d.getByRole("button", { name: "Enable 3D" }).click();
+  await d.locator(".iv-canvas[data-rendered=true] canvas").waitFor();
+  await d.close();
+  const r = await b.newPage({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: "reduce",
+  });
+  await r.route("https://image.tmdb.org/**", (route) => route.abort());
+  await r.goto("http://localhost:5173/immersive");
+  await r.getByRole("button", { name: "Enable 3D" }).waitFor();
+  assert.equal(await r.locator(".iv-canvas canvas").count(), 0);
+  await r.close();
+  const noGl = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  await noGl.route("https://image.tmdb.org/**", (route) => route.abort());
+  await noGl.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return /webgl/i.test(type) ? null : real.call(this, type, ...args);
+    };
+  });
+  await noGl.goto("http://localhost:5173/immersive");
+  await noGl
+    .getByText("3D unavailable on this device.", { exact: false })
+    .waitFor();
+  await noGl.getByRole("link", { name: "Explore Sci-fi" }).waitFor();
+  await noGl.close();
+  console.log("OK Desktop 3D, pause/resume, reduced motion and WebGL fallback");
+
   const openingTitle = await p.locator(".hero h1").innerText();
   await p.waitForFunction(
     (title) => document.querySelector(".hero h1")?.textContent !== title,

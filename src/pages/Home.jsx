@@ -384,6 +384,16 @@ export default function Home() {
               slides.length > 0 && <Hero key={slides[0].id} slides={slides} />
             )}
             <div className="home">
+              <Link to="/immersive" className="immersive-entry">
+                <span className="immersive-entry-icon">
+                  <Orbit size={26} />
+                </span>
+                <span>
+                  <strong>Enter the Cinematic Universe</strong>
+                  <small>Immersive 3D discovery · Four cinematic worlds</small>
+                </span>
+                <ArrowUpRight size={22} />
+              </Link>
               {live && (
                 <Result q={local}>
                   {(groups) => (

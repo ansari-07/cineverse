@@ -29,7 +29,8 @@ import Home from "./pages/Home";
 const Discover = lazy(() => import("./pages/Discover")),
   Details = lazy(() => import("./pages/Details")),
   Tools = lazy(() => import("./pages/Tools")),
-  Member = lazy(() => import("./pages/Member"));
+  Member = lazy(() => import("./pages/Member")),
+  Immersive = lazy(() => import("./pages/Immersive"));
 export const labs = {
   "mood-match": "Mood Match AI",
   "pick-for-me": "Pick For Me",
@@ -135,6 +136,7 @@ function Shell() {
           >
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="/immersive" element={<Immersive />} />
               {["discover", "movies", "tv", "web-series", "ott"].map((p) => (
                 <Route key={p} path={p} element={<Discover mode={p} />} />
               ))}
