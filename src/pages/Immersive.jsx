@@ -66,7 +66,7 @@ const worlds = [
     id: "series",
     label: "Web series",
     title: "Worlds without end",
-    line: "Step inside unforgettable streaming originals and binge-worthy stories.",
+    line: "Step inside acclaimed scripted series, streaming originals and binge-worthy stories.",
     color: "#43dcd8",
     icon: Tv,
     filter: { series: true, region: "IN" },
