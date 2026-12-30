@@ -75,10 +75,34 @@ try {
   await p.getByLabel("Feature Interstellar").click();
   await p.locator("h1").getByText("Interstellar").waitFor();
   await p.getByLabel("Navigation").click();
-  assert.equal(await p.locator(".directoryGroup a").count(), 11);
+  assert.equal(await p.locator(".directoryGroup a").count(), 12);
   assert.equal(await p.locator(".directoryGroup").count(), 3);
   await p.locator("dialog").getByText("Movies", { exact: true }).click();
   await p.locator("h1").getByText("Movies").waitFor();
+  await open("/night-planner", "Plan your evening");
+  await p.getByLabel("Time available").selectOption("360");
+  await p.getByLabel("Start time").fill("22:00");
+  await p.getByRole("button", { name: "Build my plan" }).click();
+  await p.getByRole("region", { name: "Your movie night plan" }).waitFor();
+  assert.equal(await p.locator(".night-film").count(), 2);
+  await p.getByRole("button", { name: "Next plan" }).click();
+  await p.getByText("Plan 2 of", { exact: false }).waitFor();
+  assert.equal(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    ),
+    false,
+  );
+  await open(
+    "/night-planner?films=157336%2C693134&budget=360&break=15&start=22%3A00",
+    "Shared plan",
+  );
+  await p.getByText("Finish · 03:51 (+1 day)", { exact: true }).waitFor();
+  assert.equal(await p.locator(".night-film").count(), 2);
+  await open(
+    "/night-planner?films=157336%2C157336&budget=360&break=15&start=22%3A00",
+    "This shared link is invalid. You can build a fresh plan below.",
+  );
   await open("/blend", "Blend AI");
   const search = p.getByRole("textbox", { name: "Search titles" });
   const choices = p.locator(".suggest button:not([aria-label])");

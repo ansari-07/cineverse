@@ -29,7 +29,8 @@ import Home from "./pages/Home";
 const Discover = lazy(() => import("./pages/Discover")),
   Details = lazy(() => import("./pages/Details")),
   Tools = lazy(() => import("./pages/Tools")),
-  Member = lazy(() => import("./pages/Member"));
+  Member = lazy(() => import("./pages/Member")),
+  NightPlanner = lazy(() => import("./pages/NightPlanner"));
 export const labs = {
   "mood-match": "Mood Match AI",
   "pick-for-me": "Pick For Me",
@@ -37,6 +38,7 @@ export const labs = {
   blend: "Blend AI",
   "movie-map": "Movie Map",
   "watch-order": "Watch Order",
+  "night-planner": "Movie Night Planner",
   compare: "Compare",
   ott: "Streaming Guide",
 };
@@ -135,6 +137,7 @@ function Shell() {
           >
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="night-planner" element={<NightPlanner />} />
               {["discover", "movies", "tv", "web-series", "ott"].map((p) => (
                 <Route key={p} path={p} element={<Discover mode={p} />} />
               ))}
@@ -146,7 +149,7 @@ function Shell() {
                 />
               ))}
               {Object.entries(labs)
-                .filter(([p]) => p !== "ott")
+                .filter(([p]) => p !== "ott" && p !== "night-planner")
                 .map(([p, v]) => (
                   <Route
                     key={p}

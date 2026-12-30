@@ -6,6 +6,7 @@ import {
   Blend,
   Orbit,
   ListOrdered,
+  CalendarClock,
   Columns2,
   MonitorPlay,
   Bookmark,
@@ -28,7 +29,8 @@ const groups = [
     "Explore & plan",
     [
       ["movie-map", Orbit, "Explore a series in 3D"],
-      ["watch-order", ListOrdered, "Plan a film marathon"],
+      ["watch-order", ListOrdered, "Follow franchise viewing order"],
+      ["night-planner", CalendarClock, "Fit movies into your evening"],
       ["compare", Columns2, "Compare up to four films"],
       ["ott", MonitorPlay, "See where to stream"],
     ],
