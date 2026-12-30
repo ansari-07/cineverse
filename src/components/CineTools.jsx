@@ -12,6 +12,12 @@ import {
   Bookmark,
   Heart,
   UserRound,
+  Fingerprint,
+  BarChart3,
+  Radar,
+  Timer,
+  BrainCircuit,
+  Gem,
 } from "lucide-react";
 import "./cineTools.css";
 
@@ -36,6 +42,17 @@ const groups = [
     ],
   ],
   [
+    "Cinematic extras",
+    [
+      ["cinema-dna", Fingerprint, "Discover your taste profile"],
+      ["cine-wrapped", BarChart3, "Your viewing year in review"],
+      ["ott-radar", Radar, "Find recent titles on streaming"],
+      ["release-countdown", Timer, "Track upcoming premieres"],
+      ["cinema-quiz", BrainCircuit, "Test your movie knowledge"],
+      ["hidden-gems", Gem, "Find overlooked highly rated films"],
+    ],
+  ],
+  [
     "Your space",
     [
       ["watchlist", Bookmark, "Saved for later"],
@@ -53,6 +70,7 @@ export default function CineTools({ labels, close, children }) {
           role="group"
           aria-label={title}
           className="directoryGroup"
+          data-group={title}
           key={title}
         >
           <h3>{title}</h3>

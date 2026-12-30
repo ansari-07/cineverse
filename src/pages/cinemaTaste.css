@@ -1,0 +1,423 @@
+.taste-page {
+  max-width: 1320px;
+  margin-inline: auto;
+}
+.taste-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: clamp(20px, 4vw, 44px);
+  border: 1px solid #a78bfa43;
+  border-radius: 24px;
+  margin-bottom: 24px;
+  background:
+    radial-gradient(ellipse at 100% 0%, #432b7077 0, transparent 62%),
+    radial-gradient(ellipse at 0% 110%, #14596b44 0, transparent 60%),
+    linear-gradient(135deg, #11121c, #171425);
+  box-shadow: 0 16px 50px #0004;
+}
+.taste-hero h1 {
+  font-size: clamp(2.25rem, 6vw, 4.3rem);
+  line-height: 1.05;
+  margin: 10px 0;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+}
+.taste-hero p {
+  color: #d5cfe5;
+  max-width: 590px;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+.taste-eyebrow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.78rem;
+  letter-spacing: 0.13em;
+  color: #c4adff;
+  font-weight: 800;
+}
+.taste-hero-art {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 122px;
+  aspect-ratio: 1;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #a78bfa26, #22d3ee10);
+  border: 1px solid #c4b5fd70;
+  color: #c4b5fd;
+  transform: rotate(-8deg);
+  box-shadow:
+    0 20px 55px #0005,
+    inset 0 1px 10px #ffffff16;
+}
+.taste-empty {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+.taste-empty > svg {
+  color: #c4b5fd;
+}
+.taste-empty p {
+  color: #d5d4e2;
+}
+.taste-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.taste-page .taste-actions .btn {
+  color: #fff;
+  min-height: 44px;
+  text-align: center;
+}
+.taste-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.taste-metrics-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.taste-metric {
+  display: grid;
+  gap: 7px;
+  padding: clamp(14px, 2.5vw, 22px);
+  border-radius: 17px;
+  border: 1px solid #ffffff1a;
+  background: linear-gradient(145deg, #1a1727, #12141b);
+  min-width: 0;
+}
+.taste-metric svg {
+  color: #c4b5fd;
+}
+.taste-metric strong {
+  color: #a6f4ed;
+  font-size: clamp(1.7rem, 3vw, 2.6rem);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.taste-metric span,
+.taste-muted {
+  color: #c2c2d0;
+  line-height: 1.6;
+  font-size: 0.88rem;
+}
+.taste-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.taste-panel {
+  min-width: 0;
+}
+.taste-panel h2 {
+  font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+  margin: 0 0 7px;
+}
+.taste-panel h2 svg {
+  flex-shrink: 0;
+  color: #c4b5fd;
+}
+.taste-panel h3 {
+  margin: 18px 0 5px;
+}
+.taste-full {
+  grid-column: 1/-1;
+}
+.taste-bars {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+  display: grid;
+  gap: 12px;
+}
+.taste-bar-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  font-weight: 650;
+  font-size: 0.88rem;
+}
+.taste-bar-label a {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  color: #dfd2ff;
+}
+.taste-bar-label > span:last-child {
+  color: #bfc3d8;
+  white-space: nowrap;
+  font-size: 0.8rem;
+}
+.taste-track {
+  height: 9px;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 3px;
+  background: #33313f;
+}
+.taste-track > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #8b5cf6, #22d3ee);
+  border-radius: inherit;
+}
+.taste-language-list {
+  display: grid;
+  list-style: none;
+  margin: 16px 0;
+  padding: 0;
+  gap: 7px;
+}
+.taste-language-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff08;
+  border: 1px solid #ffffff0e;
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+.taste-language-list strong {
+  color: #a6f4ed;
+  font-variant-numeric: tabular-nums;
+}
+.taste-format {
+  margin: 18px 0;
+}
+.taste-format-legend {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.taste-format-legend > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: #d8d9e5;
+}
+.taste-format-legend > div:first-child svg {
+  color: #c4b5fd;
+}
+.taste-format-legend > div:last-child svg {
+  color: #8ef3ff;
+}
+.taste-format-track {
+  display: flex;
+  gap: 3px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 10px;
+  height: 12px;
+}
+.taste-format-track span {
+  background: #8b5cf6;
+  flex-basis: 0;
+}
+.taste-format-track span:nth-child(2) {
+  background: #22d3ee;
+}
+.taste-format-track span:only-child {
+  background: linear-gradient(90deg, #8b5cf6, #22d3ee);
+}
+.taste-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+.taste-chips > span {
+  border: 1px solid #ab8bff55;
+  background: #a78bfa15;
+  border-radius: 99px;
+  padding: 7px 12px;
+  color: #e0d6ff;
+}
+.taste-privacy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 22px 0 0;
+  font-size: 0.8rem;
+  color: #bfc1d0;
+}
+.taste-privacy svg {
+  flex-shrink: 0;
+  color: #a6f4ed;
+}
+.taste-period {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 15px;
+  margin: 6px 0 16px;
+}
+.taste-period label {
+  display: grid;
+  gap: 4px;
+  color: #d4d4e3;
+  min-width: 130px;
+  font-size: 0.84rem;
+}
+.taste-period select {
+  margin: 0;
+  min-height: 44px;
+}
+.taste-period h2 {
+  font-size: 1.5rem;
+  margin-bottom: 5px;
+}
+.taste-rating {
+  border-top: 1px solid #ffffff18;
+  padding-top: 15px;
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px;
+  color: #d6d3e5;
+  align-items: center;
+}
+.taste-rating svg {
+  color: #f5c56a;
+}
+.taste-rating strong {
+  font-size: 1.7rem;
+  color: #fff;
+}
+.taste-rating > span {
+  grid-column: 2;
+  font-size: 0.85rem;
+}
+.taste-months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+.taste-months > div {
+  display: grid;
+  gap: 7px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #d4d3e0;
+}
+.taste-months strong {
+  font-size: 0.95rem;
+  color: #a6f4ed;
+}
+.taste-month-track {
+  height: 92px;
+  background: #ffffff08;
+  border-radius: 8px;
+  border: 1px solid #ffffff0f;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  overflow: hidden;
+}
+.taste-month-track span {
+  background: linear-gradient(0deg, #8b5cf6, #22d3ee);
+  border-radius: 7px 7px 0 0;
+}
+.taste-top-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.taste-top-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px;
+  border: 1px solid #ffffff14;
+  background: #ffffff05;
+  border-radius: 13px;
+  color: #e8e4f6 !important;
+  min-width: 0;
+}
+.taste-top-item:hover {
+  border-color: #a78bfa;
+}
+.taste-top-poster {
+  width: 42px;
+  flex: 0 0 42px;
+  aspect-ratio: 2/3;
+  overflow: hidden;
+  border-radius: 7px;
+}
+.taste-top-poster img,
+.taste-top-poster .placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.taste-top-poster .placeholder {
+  font-size: 0;
+}
+.taste-top-item > span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.taste-top-item small {
+  color: #c4c3d2;
+}
+.taste-top-item b {
+  color: #f1c967;
+  white-space: nowrap;
+}
+.taste-top-item > svg {
+  flex-shrink: 0;
+  color: #c4b5fd;
+}
+.taste-recap-note {
+  margin-top: 16px;
+}
+@media (max-width: 760px) {
+  .taste-hero-art {
+    display: none;
+  }
+  .taste-metrics,
+  .taste-metrics-three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .taste-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .taste-period {
+    align-items: start;
+    flex-wrap: wrap;
+  }
+  .taste-months {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 16px;
+  }
+  .taste-month-track {
+    height: 65px;
+  }
+}
+@media (max-width: 380px) {
+  .taste-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+  .taste-metric {
+    padding: 11px;
+  }
+  .taste-period {
+    display: grid;
+  }
+}

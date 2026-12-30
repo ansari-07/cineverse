@@ -9,6 +9,12 @@ dialog:has(.toolDirectory) {
   overscroll-behavior: contain;
 }
 dialog:has(.toolDirectory) .line {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 4px 0 8px;
+  background: #15131e;
+  border-radius: 9px;
   margin-bottom: 12px;
 }
 dialog:has(.toolDirectory) .line button {
@@ -35,8 +41,11 @@ dialog:has(.toolDirectory) .line button {
 .directoryGroup {
   --hue: #b99aff;
 }
-.directoryGroup:nth-last-child(2) {
+.directoryGroup[data-group="Explore & plan"] {
   --hue: #65dcf4;
+}
+.directoryGroup[data-group="Cinematic extras"] {
+  --hue: #e4c27b;
 }
 .directoryGroup:last-child {
   --hue: #f3a7c7;

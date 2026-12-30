@@ -30,7 +30,33 @@ const Discover = lazy(() => import("./pages/Discover")),
   Details = lazy(() => import("./pages/Details")),
   Tools = lazy(() => import("./pages/Tools")),
   Member = lazy(() => import("./pages/Member")),
-  NightPlanner = lazy(() => import("./pages/NightPlanner"));
+  NightPlanner = lazy(() => import("./pages/NightPlanner")),
+  CinemaDNA = lazy(() =>
+    import("./pages/CinemaTaste").then((m) => ({ default: m.CinemaDNA })),
+  ),
+  CineWrapped = lazy(() =>
+    import("./pages/CinemaTaste").then((m) => ({ default: m.CineWrapped })),
+  ),
+  HiddenGems = lazy(() =>
+    import("./pages/CatalogPremium").then((m) => ({ default: m.HiddenGems })),
+  ),
+  OTTRadar = lazy(() =>
+    import("./pages/CatalogPremium").then((m) => ({ default: m.OTTRadar })),
+  ),
+  ReleaseCountdown = lazy(() =>
+    import("./pages/CatalogPremium").then((m) => ({
+      default: m.ReleaseCountdown,
+    })),
+  ),
+  CinemaQuiz = lazy(() => import("./pages/CinemaQuiz"));
+const premiumRoutes = {
+  "cinema-dna": CinemaDNA,
+  "cine-wrapped": CineWrapped,
+  "ott-radar": OTTRadar,
+  "release-countdown": ReleaseCountdown,
+  "cinema-quiz": CinemaQuiz,
+  "hidden-gems": HiddenGems,
+};
 export const labs = {
   "mood-match": "Mood Match AI",
   "pick-for-me": "Pick For Me",
@@ -41,6 +67,12 @@ export const labs = {
   "night-planner": "Movie Night Planner",
   compare: "Compare",
   ott: "Streaming Guide",
+  "cinema-dna": "Cinema DNA",
+  "cine-wrapped": "Cine Wrapped",
+  "ott-radar": "OTT Radar",
+  "release-countdown": "Release Countdown",
+  "cinema-quiz": "Cinema Quiz",
+  "hidden-gems": "Hidden Gems",
 };
 const main = {
   "": "Home",
@@ -138,6 +170,9 @@ function Shell() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="night-planner" element={<NightPlanner />} />
+              {Object.entries(premiumRoutes).map(([path, Page]) => (
+                <Route key={path} path={path} element={<Page />} />
+              ))}
               {["discover", "movies", "tv", "web-series", "ott"].map((p) => (
                 <Route key={p} path={p} element={<Discover mode={p} />} />
               ))}
@@ -149,7 +184,12 @@ function Shell() {
                 />
               ))}
               {Object.entries(labs)
-                .filter(([p]) => p !== "ott" && p !== "night-planner")
+                .filter(
+                  ([p]) =>
+                    p !== "ott" &&
+                    p !== "night-planner" &&
+                    !Object.hasOwn(premiumRoutes, p),
+                )
                 .map(([p, v]) => (
                   <Route
                     key={p}

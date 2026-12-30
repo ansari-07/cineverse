@@ -75,8 +75,8 @@ try {
   await p.getByLabel("Feature Interstellar").click();
   await p.locator("h1").getByText("Interstellar").waitFor();
   await p.getByLabel("Navigation").click();
-  assert.equal(await p.locator(".directoryGroup a").count(), 12);
-  assert.equal(await p.locator(".directoryGroup").count(), 3);
+  assert.equal(await p.locator(".directoryGroup a").count(), 18);
+  assert.equal(await p.locator(".directoryGroup").count(), 4);
   await p.locator("dialog").getByText("Movies", { exact: true }).click();
   await p.locator("h1").getByText("Movies").waitFor();
   await open("/night-planner", "Plan your evening");
@@ -102,6 +102,44 @@ try {
   await open(
     "/night-planner?films=157336%2C157336&budget=360&break=15&start=22%3A00",
     "This shared link is invalid. You can build a fresh plan below.",
+  );
+  for (const [path, heading] of Object.entries({
+    "/cinema-dna": "Cinema DNA",
+    "/cine-wrapped": "Cine Wrapped",
+    "/hidden-gems": "Hidden Gems",
+    "/ott-radar": "OTT Radar",
+    "/release-countdown": "Release Countdown",
+  })) {
+    await open(path, heading);
+    const privateReport = path === "/cinema-dna" || path === "/cine-wrapped";
+    await p
+      .getByText(privateReport ? "Make it yours" : "Live catalog unavailable", {
+        exact: true,
+      })
+      .waitFor();
+  }
+  await open("/cinema-quiz", "Cinema Quiz");
+  await p.getByRole("button", { name: "Start quiz" }).tap();
+  for (let i = 0; i < 8; i++) {
+    await p
+      .getByRole("group", { name: "Answer choices" })
+      .getByRole("button")
+      .first()
+      .tap();
+    await p
+      .getByRole("button", {
+        name: i === 7 ? "See your score" : "Next question",
+      })
+      .tap();
+  }
+  await p.getByText("Your final score", { exact: true }).waitFor();
+  await p.getByRole("button", { name: "Play another round" }).tap();
+  await p.getByText("Question 1 of", { exact: false }).waitFor();
+  assert.equal(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    ),
+    false,
   );
   await open("/blend", "Blend AI");
   const search = p.getByRole("textbox", { name: "Search titles" });
