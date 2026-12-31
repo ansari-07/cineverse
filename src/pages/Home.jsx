@@ -19,6 +19,11 @@ import { api, useData, image, detail, catalog } from "../lib/api";
 import { shelf } from "../lib/editorial";
 import { indianLanguages, mixCinema } from "../lib/india";
 import {
+  spotlightIds,
+  pickSpotlight,
+  movieSlides,
+} from "../lib/movieSpotlight.js";
+import {
   languages,
   unique,
   kind,
@@ -337,16 +342,21 @@ function Cinema({ groups }) {
   );
 }
 
-// Editorial spotlight: King (Hindi), starring Shah Rukh Khan.
-const spotlightId = 1145110;
+// India theatrical spotlight: Jumanji: Open World (31 Dec 2026), then KING.
 export default function Home() {
-  const featured = useData(["details", "movie", spotlightId], (live) =>
-    live ? detail(true, "movie", spotlightId) : null,
+  const jumanjiQuery = useData(
+    ["details", "movie", spotlightIds.jumanji],
+    (live) => (live ? detail(true, "movie", spotlightIds.jumanji) : null),
   );
+  const featured = useData(["details", "movie", spotlightIds.king], (live) =>
+    live ? detail(true, "movie", spotlightIds.king) : null,
+  );
+  const jumanji = pickSpotlight(jumanjiQuery.data, spotlightIds.jumanji, "en");
+  const kingDetails = featured.data;
   const king =
-    featured.data?.id === spotlightId &&
-    featured.data.original_language === "hi"
-      ? featured.data
+    kingDetails?.id === spotlightIds.king &&
+    kingDetails.original_language === "hi"
+      ? kingDetails
       : null;
   const local = useData(["india", "movies"], (live) =>
     live ? indianMovies() : {},
@@ -362,19 +372,17 @@ export default function Home() {
   return (
     <Result q={q}>
       {({ live, movies }) => {
-        const globalSlides = movies.filter((m) => m.backdrop_path);
-        const regional = mixCinema(local.data || {}).filter(
-          (m) => m.backdrop_path && m.overview,
+        const slides = movieSlides(
+          [jumanji, pickSpotlight(king, spotlightIds.king, "hi")],
+          mixCinema(local.data || {}),
+          movies,
         );
-        const slides = unique([
-          ...(king?.backdrop_path ? [king] : []),
-          ...regional.slice(0, king?.backdrop_path ? 2 : 3),
-          ...globalSlides,
-          ...regional,
-        ]).slice(0, 4);
         return (
           <>
-            {live && (local.isPending || featured.isPending) ? (
+            {live &&
+            (local.isPending ||
+              featured.isPending ||
+              jumanjiQuery.isPending) ? (
               <div
                 className="hero animate-pulse"
                 role="status"

@@ -275,6 +275,20 @@ try {
       poster_path: null,
       backdrop_path: "/art.jpg",
     };
+    if (path === "movie/1260649" || path === "movie/1145110") {
+      const isJumanji = path === "movie/1260649";
+      return r.fulfill({
+        json: {
+          ...film,
+          id: isJumanji ? 1260649 : 1145110,
+          title: isJumanji ? "Jumanji: Open World" : "King",
+          original_language: isJumanji ? "en" : "hi",
+          overview: "Spotlight movie fixture",
+          poster_path: "/poster.jpg",
+          release_date: "2026-12-23",
+        },
+      });
+    }
     const lang = u.searchParams.get("with_original_language");
     if (path === "discover/tv" && u.searchParams.get("format") === "series") {
       const networks = u.searchParams.get("with_networks")?.split("|") || [];
@@ -360,7 +374,55 @@ try {
             : { results: [film], total_pages: 2 };
     return r.fulfill({ json });
   });
+  await p.setViewportSize({ width: 390, height: 844 });
   await open("/", "Trending now");
+  const movieHero = p.getByRole("region", { name: "Movie spotlight" });
+  const heroTitle = movieHero.locator("h1");
+  await heroTitle.getByText("Jumanji: Open World", { exact: true }).waitFor();
+  const movieButtons = movieHero.locator('button[aria-label^="Feature "]');
+  assert.equal(
+    await movieButtons.nth(0).getAttribute("aria-label"),
+    "Feature Jumanji: Open World",
+  );
+  assert.equal(
+    await movieButtons.nth(1).getAttribute("aria-label"),
+    "Feature King",
+  );
+  await heroTitle
+    .getByText("King", { exact: true })
+    .waitFor({ timeout: 10000 });
+  await movieHero.getByLabel("Pause movie spotlight").tap();
+  await movieButtons.nth(0).tap();
+  assert.equal(await heroTitle.innerText(), "Jumanji: Open World");
+  assert.equal(
+    await movieHero.getByText("More info").getAttribute("href"),
+    "/movie/1260649",
+  );
+  await movieHero.evaluate((el) => {
+    const touch = (clientX, clientY) =>
+      new Touch({ identifier: 1, target: el, clientX, clientY });
+    el.dispatchEvent(
+      new TouchEvent("touchstart", {
+        bubbles: true,
+        touches: [touch(300, 200)],
+      }),
+    );
+    el.dispatchEvent(
+      new TouchEvent("touchend", {
+        bubbles: true,
+        changedTouches: [touch(100, 205)],
+      }),
+    );
+  });
+  await heroTitle.getByText("King", { exact: true }).waitFor();
+  assert.equal(
+    await movieHero.getByText("More info").getAttribute("href"),
+    "/movie/1145110",
+  );
+  console.log(
+    "OK mobile Spotlight: Jumanji first, KING second, automatic rotation, tap and swipe",
+  );
+  await p.setViewportSize({ width: 1280, height: 850 });
   await p.getByRole("button", { name: "7 days", exact: true }).click();
   assert.equal(
     await p
