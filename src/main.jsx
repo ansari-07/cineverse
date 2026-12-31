@@ -49,6 +49,7 @@ const Discover = lazy(() => import("./pages/Discover")),
     })),
   ),
   CinemaQuiz = lazy(() => import("./pages/CinemaQuiz"));
+const AboutCredits = lazy(() => import("./pages/AboutCredits"));
 const premiumRoutes = {
   "cinema-dna": CinemaDNA,
   "cine-wrapped": CineWrapped,
@@ -169,6 +170,7 @@ function Shell() {
           >
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="about-credits" element={<AboutCredits />} />
               <Route path="night-planner" element={<NightPlanner />} />
               {Object.entries(premiumRoutes).map(([path, Page]) => (
                 <Route key={path} path={path} element={<Page />} />
@@ -237,18 +239,32 @@ function Shell() {
           </motion.div>
         </Suspense>
       </main>
-      <footer>
-        <Logo />
-        <p>Discover. Explore. Experience.</p>
-        <div className="flex gap-5 flex-wrap my-6">{links(labs)}</div>
-        <h3 className="font-bold mb-3">Credits</h3>
-        <a href="https://www.themoviedb.org">
-          <img src="/tmdb.svg" width="108" alt="TMDB" />
-        </a>
-        <p>
-          This product uses the TMDB API but is not endorsed or certified by
-          TMDB. Streaming availability provided by JustWatch.
-        </p>
+      <footer className="cine-footer">
+        <div className="cine-footer-top">
+          <div className="cine-footer-brand">
+            <Logo />
+            <p>Discover. Explore. Experience.</p>
+          </div>
+          <div className="cine-footer-group">
+            <h3>Explore</h3>
+            <Link to="/movies">Movies</Link>
+            <Link to="/web-series">Web Series</Link>
+            <Link to="/tv">TV Shows</Link>
+            <Link to="/discover">Discover</Link>
+          </div>
+          <div className="cine-footer-group">
+            <h3>CINEVERSE</h3>
+            <Link to="/about-credits">About &amp; Credits</Link>
+            <details className="cine-footer-tools">
+              <summary>All Cine Tools</summary>
+              <div className="cine-footer-tools-list">{links(labs)}</div>
+            </details>
+          </div>
+        </div>
+        <div className="cine-footer-bottom">
+          <span>© {new Date().getFullYear()} CINEVERSE</span>
+          <Link to="/about-credits">Data sources &amp; acknowledgments</Link>
+        </div>
       </footer>
     </>
   );
