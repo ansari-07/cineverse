@@ -82,6 +82,7 @@ const main = {
   movies: "Movies",
   "web-series": "Web Series",
   tv: "TV Shows",
+  updates: "Updates",
 };
 function Logo() {
   return (
