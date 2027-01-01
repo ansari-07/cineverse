@@ -1,11 +1,22 @@
 // Curated, source-backed cinema updates. Refresh this feed after each daily verification run.
 // Status is intentionally explicit: reported items are not presented as official confirmations.
 export const movieUpdates = [
+  {"id":"srk-nelson","title":"SRK and Nelson explore a potential film","summary":"Nelson is reportedly developing a project for Red Chillies Entertainment; SRK has not finalized his next film or shooting dates.","source":"https://www.pinkvilla.com/entertainment/exclusives/exclusive-shah-rukh-khan-signs-jailer-2-director-nelson-farah-khan-aryan-khan-yrf-also-in-contention-for-srks-next-1407204","sourceName":"Pinkvilla","published":"2026-12-30","category":"Collaboration","industry":"Hindi","status":"Reported / not officially confirmed"},
+  {"id":"srk-farah","title":"Farah Khan pitches an SRK double-role film","summary":"A completed script is reportedly awaiting Shah Rukh Khan’s approval.","source":"https://www.pinkvilla.com/entertainment/exclusives/exclusive-shah-rukh-khan-signs-jailer-2-director-nelson-farah-khan-aryan-khan-yrf-also-in-contention-for-srks-next-1407204","sourceName":"Pinkvilla","published":"2026-12-30","category":"Development","industry":"Hindi","status":"Reported / not officially confirmed"},
+  {"id":"srk-yrf","title":"YRF reportedly pitches SRK a romantic film","summary":"A potential return to romance is under consideration; no official greenlight has been announced.","source":"https://www.pinkvilla.com/entertainment/exclusives/exclusive-shah-rukh-khan-signs-jailer-2-director-nelson-farah-khan-aryan-khan-yrf-also-in-contention-for-srks-next-1407204","sourceName":"Pinkvilla","published":"2026-12-30","category":"Development","industry":"Hindi","status":"Reported / not officially confirmed"},
+  {"id":"spirit-shoot","title":"Spirit heads to Mussoorie for filming","summary":"Prabhas has reportedly arrived for the next shooting schedule; a New Year teaser remains unconfirmed.","source":"https://timesofindia.indiatimes.com/entertainment/telugu/movies/news/prabhas-arrives-at-dehradun-airport-for-the-mussoorie-schedule-of-sandeep-reddy-vangas-spirit-will-actors-fans-get-a-new-year-treat-video/articleshow/137202799.cms","sourceName":"Times of India","published":"2027-01-01","category":"Filming","industry":"Telugu","status":"Reported / not officially confirmed"},
+  {"id":"nedumkandam","title":"Mohanlal and Dileesh Pothan prepare Nedumkandam Miracle","summary":"The director told SCREEN that pre-production is progressing, with filming and release hoped for in 2027.","source":"https://indianexpress.com/article/entertainment/prabhas-mahesh-babu-allu-arjun-mammootty-headline-south-cinemas-biggest-releases-of-2027-11027081/","sourceName":"The Indian Express","published":"2027-01-01","category":"Development","industry":"Malayalam","status":"Officially confirmed — pre-production"},
+  {"id":"kaaka-date","title":"Kaaka targets January 13","summary":"The makers have confirmed the Sankranti date for Chiranjeevi’s action drama, according to SCREEN.","source":"https://indianexpress.com/article/entertainment/prabhas-mahesh-babu-allu-arjun-mammootty-headline-south-cinemas-biggest-releases-of-2027-11027081/","sourceName":"The Indian Express","published":"2027-01-01","category":"Release","industry":"Telugu","status":"Officially confirmed — scheduled date"},
+  {"id":"jai-hanuman","title":"Jai Hanuman sequel in development","summary":"Rishab Shetty has been announced for the sequel; a release date remains unconfirmed.","source":"https://indianexpress.com/article/entertainment/prabhas-mahesh-babu-allu-arjun-mammootty-headline-south-cinemas-biggest-releases-of-2027-11027081/","sourceName":"The Indian Express","published":"2027-01-01","category":"Development","industry":"Kannada","status":"Reported / not officially confirmed"},
+  {"id":"father-date","title":"Father listed for New Year release","summary":"The Kannada father-son drama stars Prakash Raj and Darling Krishna; its listed date is January 1.","source":"https://www.ndtvprofit.com/entertainment/spirit-mysaa-kaaka-varanasi-dragon-operation-ganga-raaka-and-other-south-indian-films-releasing-in-2027-12529909/","sourceName":"NDTV Profit","published":"2026-12-31","category":"Release","industry":"Kannada","status":"Reported / not officially confirmed"},
+  {"id":"mayan-ott","title":"Mayan: Chapter 1 listed for JioHotstar","summary":"Jayasurya’s Malayalam supernatural thriller is scheduled for a January 1 digital premiere.","source":"https://www.moneycontrol.com/entertainment/south-ott-releases-this-week-alias-rukmini-mayan-chapter-1and-more-movies-and-shows-to-watch-on-netflix-jiohotstar-article-14114281.html","sourceName":"Moneycontrol","published":"2026-12-31","category":"OTT","industry":"Malayalam","status":"Reported / not officially confirmed"},
+  {"id":"hello-kadhal-ott","title":"Hello Kadhal listed for ZEE5","summary":"The Tamil romantic comedy is listed for a December 31 digital premiere.","source":"https://www.moneycontrol.com/entertainment/south-ott-releases-this-week-alias-rukmini-mayan-chapter-1and-more-movies-and-shows-to-watch-on-netflix-jiohotstar-article-14114281.html","sourceName":"Moneycontrol","published":"2026-12-31","category":"OTT","industry":"Tamil","status":"Reported / not officially confirmed"},
+  {"id":"alias-rukmini-ott","title":"Alias Rukmini listed for Netflix","summary":"The Telugu romantic comedy is listed for December 31 with multiple language options.","source":"https://www.moneycontrol.com/entertainment/south-ott-releases-this-week-alias-rukmini-mayan-chapter-1and-more-movies-and-shows-to-watch-on-netflix-jiohotstar-article-14114281.html","sourceName":"Moneycontrol","published":"2026-12-31","category":"OTT","industry":"Telugu","status":"Reported / not officially confirmed"},
   {
     id: "mysaa-india-release-2027-01-01",
-    title: "Mysaa opens across India",
+    title: "Mysaa listed for New Year release",
     summary: "Rashmika Mandanna’s multilingual action drama is listed for a 1 January 2027 theatrical release across Telugu, Hindi, Tamil, Kannada and Malayalam markets.",
-    source: "https://indianexpress.com/article/entertainment/telugu/prabhas-mahesh-babu-allu-arjun-mammootty-headline-south-cinemas-biggest-releases-of-2027-11027081/",
+    source: "https://indianexpress.com/article/entertainment/prabhas-mahesh-babu-allu-arjun-mammootty-headline-south-cinemas-biggest-releases-of-2027-11027081/",
     sourceName: "The Indian Express",
     published: "2027-01-01",
     category: "Release",
@@ -53,11 +64,11 @@ export const movieUpdates = [
     sourceName: "Variety India",
     published: "2026-12-31",
     category: "Release",
-    industry: "Hollywood",
+    industry: "English",
     status: "Reported / release listed",
   },
-];
+].sort((a, b) => b.published.localeCompare(a.published));
 
 export const updateCategories = ["All", ...new Set(movieUpdates.map((item) => item.category))];
-export const updateIndustries = ["All", ...new Set(movieUpdates.map((item) => item.industry))];
+export const updateIndustries = ["All", ...new Set(["Bengali", "Hindi", "English", "Tamil", "Telugu", "Kannada", "Malayalam", ...movieUpdates.map((item) => item.industry)])];
 export const updatesLastChecked = "1 January 2027";
