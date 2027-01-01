@@ -49,7 +49,8 @@ const Discover = lazy(() => import("./pages/Discover")),
     })),
   ),
   CinemaQuiz = lazy(() => import("./pages/CinemaQuiz"));
-const AboutCredits = lazy(() => import("./pages/AboutCredits"));\nconst Updates = lazy(() => import("./pages/Updates"));
+const AboutCredits = lazy(() => import("./pages/AboutCredits"));
+const Updates = lazy(() => import("./pages/Updates"));
 const premiumRoutes = {
   "cinema-dna": CinemaDNA,
   "cine-wrapped": CineWrapped,
@@ -170,7 +171,8 @@ function Shell() {
           >
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="about-credits" element={<AboutCredits />} />\n              <Route path="updates" element={<Updates />} />
+              <Route path="about-credits" element={<AboutCredits />} />
+              <Route path="updates" element={<Updates />} />
               <Route path="night-planner" element={<NightPlanner />} />
               {Object.entries(premiumRoutes).map(([path, Page]) => (
                 <Route key={path} path={path} element={<Page />} />
@@ -250,7 +252,8 @@ function Shell() {
             <Link to="/movies">Movies</Link>
             <Link to="/web-series">Web Series</Link>
             <Link to="/tv">TV Shows</Link>
-            <Link to="/discover">Discover</Link>\n            <Link to="/updates">Updates</Link>
+            <Link to="/discover">Discover</Link>
+            <Link to="/updates">Updates</Link>
           </div>
           <div className="cine-footer-group">
             <h3>CINEVERSE</h3>
