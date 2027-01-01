@@ -35,12 +35,12 @@ async function wikiPortrait(subject) {
 function NewsImage({ item }) {
   const [index, advance] = useState(0);
   const [type, subject] = item.imageSubject || subjects[item.id] || [];
-  const q = useQuery({queryKey:["news-art-v3",type,subject], enabled:!!subject, staleTime:86400000, retry:false, queryFn:async()=>{
+  const q = useQuery({queryKey:["news-art-v4",type,subject], enabled:!!subject, staleTime:86400000, retry:false, queryFn:async()=>{
     const candidates = [];
     try {
       const d = await api("search/" + type, {query:subject});
-      const matches = (d.results || []).filter(m => (m.name || m.title || "").trim().toLowerCase() === subject.toLowerCase());
-      if (matches.length === 1) {
+      const matches = (d.results || []).filter(m => (m.name || m.title || "").trim().toLowerCase() === subject.toLowerCase() && (type !== "person" || (m.profile_path && m.known_for_department === "Acting"))).sort((a,b)=>(b.popularity || 0)-(a.popularity || 0));
+      if (matches.length === 1 || (type === "person" && matches.length > 1 && matches[0].popularity > 3 * (matches[1].popularity || 0))) {
         const m = matches[0];
         for (const path of type === "person" ? [m.profile_path] : [m.backdrop_path,m.poster_path]) {
           if(path) candidates.push({url:image(path,type === "person" ? 500 : 780),credit:"TMDB"});
