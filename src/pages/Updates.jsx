@@ -2,11 +2,12 @@ import { useMemo, useState } from "react";
 import { ExternalLink, Filter, Newspaper, RefreshCw } from "lucide-react";
 import { movieUpdates, updateCategories, updateIndustries, updatesLastChecked } from "../lib/updates";
 
-import { api, image, useData } from "../lib/api";
+import { api, image } from "../lib/api";
+import { useQuery } from "@tanstack/react-query";
 
 const subjects = {
   "srk-nelson": ["person", "Shah Rukh Khan"],
-  "srk-farah": ["person", "Farah Khan"],
+  "srk-farah": ["person", "Shah Rukh Khan"],
   "srk-yrf": ["person", "Shah Rukh Khan"],
   "spirit-shoot": ["person", "Prabhas"],
   "nedumkandam": ["person", "Mohanlal"],
@@ -22,21 +23,48 @@ const subjects = {
   "asareeri-postponed-2026-12-31": ["person", "Fahadh Faasil"],
   "jumanji-open-world-india-2026-12-31": ["movie", "Jumanji: Open World"],
 };
+async function wikiPortrait(subject) {
+  const params = new URLSearchParams({action:"query",titles:subject,redirects:"1",prop:"pageimages",piprop:"name|thumbnail",pithumbsize:"800",pilicense:"free",format:"json",origin:"*"});
+  const res = await fetch("https://en.wikipedia.org/w/api.php?" + params, {signal:AbortSignal.timeout(8000)});
+  if (!res.ok) return null;
+  const data = await res.json();
+  const page = Object.values(data.query?.pages || {})[0];
+  if (!page?.thumbnail?.source || !page.pageimage || page.title.toLowerCase() !== subject.toLowerCase()) return null;
+  return {url:page.thumbnail.source, credit:"Wikimedia · image license", href:"https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(page.pageimage)};
+}
 function NewsImage({ item }) {
-  const [failed, fail] = useState(false);
-  const [type, subject] = subjects[item.id] || [];
-  const q = useData(["news-art", type, subject], async (live) => {
-    if (!live || !subject) return null;
-    const d = await api("search/" + type, { query: subject });
-    const matches = (d.results || []).filter(m =>
-      (m.name || m.title || "").trim().toLowerCase() === subject.toLowerCase() &&
-      (type === "person" ? m.profile_path : m.backdrop_path));
-    if (matches.length !== 1) return null;
-    return type === "person" ? matches[0].profile_path : matches[0].backdrop_path;
-  }, !!subject);
-  return <div style={{position:"relative",aspectRatio:"16/9",overflow:"hidden",borderRadius:12,background:"linear-gradient(135deg,#242038,#101018)",marginBottom:14,display:"grid",placeItems:"center"}}>
-    {q.data && !failed ? <img src={image(q.data, type === "person" ? 500 : 780)} alt={subject} loading="lazy" onError={() => fail(true)} style={{width:"100%",height:"100%",objectFit:type === "person" ? "contain" : "cover",position:"absolute",inset:0}} /> : <Newspaper size={38} aria-hidden="true" />}
-    {q.data && !failed && <span style={{position:"absolute",bottom:8,left:8,background:"#101018dd",padding:"4px 8px",borderRadius:6,fontSize:11}}>{subject} · TMDB</span>}
+  const [index, advance] = useState(0);
+  const [type, subject] = item.imageSubject || subjects[item.id] || [];
+  const q = useQuery({queryKey:["news-art-v3",type,subject], enabled:!!subject, staleTime:86400000, retry:false, queryFn:async()=>{
+    const candidates = [];
+    try {
+      const d = await api("search/" + type, {query:subject});
+      const matches = (d.results || []).filter(m => (m.name || m.title || "").trim().toLowerCase() === subject.toLowerCase());
+      if (matches.length === 1) {
+        const m = matches[0];
+        for (const path of type === "person" ? [m.profile_path] : [m.backdrop_path,m.poster_path]) {
+          if(path) candidates.push({url:image(path,type === "person" ? 500 : 780),credit:"TMDB"});
+        }
+        if(type === "movie") {
+          try {
+            const details = await api("movie/" + m.id,{append_to_response:"credits"});
+            for(const actor of (details.credits?.cast || []).slice(0,3)) if(actor.profile_path) candidates.push({url:image(actor.profile_path,500),credit:"TMDB · "+actor.name});
+          } catch {}
+        }
+      }
+    } catch {}
+    try { const portrait = await wikiPortrait(subject); if(portrait) candidates.push(portrait); } catch {}
+    return candidates;
+  }});
+  const art = q.data?.[index];
+  return <div style={{position:"relative",aspectRatio:"16/9",overflow:"hidden",borderRadius:14,background:"linear-gradient(135deg,#35244e,#101018 65%)",marginBottom:16,display:"grid",placeItems:"center",isolation:"isolate"}}>
+    {art ? <>
+      <div aria-hidden="true" style={{position:"absolute",inset:-20,backgroundImage:"url("+art.url+")",backgroundSize:"cover",backgroundPosition:"center",filter:"blur(22px) brightness(.45)",zIndex:-1}}/>
+      <img key={art.url} src={art.url} alt={subject} loading="lazy" onError={()=>advance(i=>i+1)} style={{width:"100%",height:"100%",objectFit:"contain",position:"absolute",inset:0}}/>
+      <div style={{position:"absolute",inset:0,background:"linear-gradient(transparent 65%,#090910dd)",pointerEvents:"none"}}/>
+      <span style={{position:"absolute",bottom:10,left:12,fontSize:12,color:"white"}}>{subject}</span>
+      {art.href ? <a href={art.href} target="_blank" rel="noreferrer" style={{position:"absolute",bottom:10,right:12,fontSize:10,color:"white"}}>{art.credit}</a> : <span style={{position:"absolute",bottom:10,right:12,fontSize:10,color:"white"}}>{art.credit}</span>}
+    </> : <div style={{padding:24,textAlign:"center",color:"white"}}><span style={{fontSize:10,letterSpacing:3,opacity:.7}}>CINEVERSE / {item.industry.toUpperCase()}</span><div style={{fontSize:24,fontWeight:800,marginTop:12,lineHeight:1.15}}>{subject || item.title}</div><span style={{fontSize:11,opacity:.7}}>{q.isFetching ? "Loading artwork" : "Editorial cover · "+item.category}</span></div>}
   </div>;
 }
 
