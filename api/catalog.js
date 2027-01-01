@@ -1,6 +1,6 @@
 import { filterPage } from "../server/formats.js";
 const route =
-  /^(?:(?:discover|search|watch\/providers)\/(?:movie|tv)|trending\/(?:movie|tv)\/(?:day|week)|(?:movie|tv)\/(?:[1-9]\d{0,8}|popular|top_rated)|movie\/upcoming|collection\/[1-9]\d{0,8}|search\/(?:collection|keyword))$/;
+  /^(?:(?:discover|search|watch\/providers)\/(?:movie|tv)|trending\/(?:movie|tv)\/(?:day|week)|(?:movie|tv)\/(?:[1-9]\d{0,8}|popular|top_rated)|movie\/upcoming|collection\/[1-9]\d{0,8}|search\/(?:collection|keyword|person))$/;
 const allowed = {
   with_type: /^2\|4$/,
   format: /^(broadcast|series)$/,
@@ -15,7 +15,7 @@ const allowed = {
   region: /^[A-Z]{2}$/,
   with_watch_monetization_types: /^(flatrate|free|ads|buy|rent)$/,
   append_to_response:
-    /^credits,videos,similar,recommendations,watch\/providers,keywords$/,
+    /^(?:credits|credits,videos,similar,recommendations,watch\/providers,keywords)$/,
 };
 for (const k of [
   "with_genres",
