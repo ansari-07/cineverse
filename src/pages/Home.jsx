@@ -344,6 +344,15 @@ function Cinema({ groups }) {
 
 // India theatrical spotlight: Jumanji: Open World (31 Dec 2026), then KING.
 export default function Home() {
+  const iranduQuery = useData(["spotlight", "irandu-vaanam"], async (live) => {
+    if (!live) return null;
+    const data = await api("search/movie", { query: "Irandu Vaanam" });
+    const matches = (data.results || []).filter(m =>
+      m.original_language === "ta" &&
+      [m.title, m.original_title].some(t => t?.trim().toLowerCase() === "irandu vaanam") &&
+      m.release_date?.startsWith("2026") && m.backdrop_path);
+    return matches.length === 1 ? matches[0] : null;
+  });
   const jumanjiQuery = useData(
     ["details", "movie", spotlightIds.jumanji],
     (live) => (live ? detail(true, "movie", spotlightIds.jumanji) : null),
@@ -373,7 +382,7 @@ export default function Home() {
     <Result q={q}>
       {({ live, movies }) => {
         const slides = movieSlides(
-          [jumanji, pickSpotlight(king, spotlightIds.king, "hi")],
+          [jumanji, pickSpotlight(king, spotlightIds.king, "hi"), iranduQuery.data],
           mixCinema(local.data || {}),
           movies,
         );
@@ -382,7 +391,7 @@ export default function Home() {
             {live &&
             (local.isPending ||
               featured.isPending ||
-              jumanjiQuery.isPending) ? (
+              jumanjiQuery.isPending || iranduQuery.isPending) ? (
               <div
                 className="hero animate-pulse"
                 role="status"
