@@ -44,7 +44,7 @@ export default function MapView({ seed, parts, title }) {
   const tint = (i) =>
     !i ? "#8b5cf6" : visible[i - 1].position < center ? "#22d3ee" : "#fbbf24";
   useEffect(() => {
-    if (flat || !visible.length) return;
+    if (flat || !visible.length || !root.current) return;
     const el = root.current,
       labels = el.querySelectorAll("button");
     let renderer;
@@ -156,6 +156,7 @@ export default function MapView({ seed, parts, title }) {
       ),
     );
     renderer.setAnimationLoop(() => {
+      try {
       const t=clock.getElapsedTime();
       controls.autoRotate = motion.current && !reduced.matches;
       rings.forEach((ring,i)=>{ring.rotation.x=Math.PI/2+(reduced.matches?0:Math.sin(t*0.7+i)*0.55); ring.rotation.y=reduced.matches?0:t*0.45+i; ring.scale.setScalar(reduced.matches?1:1+0.12*Math.sin(t*2+i));});
@@ -180,6 +181,7 @@ export default function MapView({ seed, parts, title }) {
             ? 500
             : Math.max(2, Math.round(10000 * (1 - v.z)));
       });
+      } catch(error) { console.error('Movie map rendering failed',error); renderer.setAnimationLoop(null); set(true); }
     });
     return () => {
       renderer.domElement.removeEventListener("click", hit);
@@ -188,7 +190,7 @@ export default function MapView({ seed, parts, title }) {
       controls.dispose();
       scene.traverse((o) => {
         o.geometry?.dispose();
-        o.material?.dispose();
+        if(Array.isArray(o.material)) o.material.forEach(m=>m.dispose()); else o.material?.dispose();
       });
       renderer.dispose();
       renderer.domElement.remove();
@@ -217,7 +219,7 @@ export default function MapView({ seed, parts, title }) {
         <p className="text-sm">
           {flat ? "Choose a connection" : "Drag to orbit · Tap a movie"}
         </p>
-        {!flat && (
+        {(
           <button onClick={() => rotate(!spin)}>
             {spin ? "Pause orbit" : "Auto orbit"}
           </button>
@@ -234,7 +236,7 @@ export default function MapView({ seed, parts, title }) {
         )}
       </div>
       <div className="mapLayout">
-        {!flat && (
+        {flat ? <div className="space" style={{perspective:900,display:'grid',placeItems:'center',isolation:'isolate'}}><style>{`@keyframes cineOrbit {from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}} @keyframes cineCounter {from{transform:rotateY(0deg)}to{transform:rotateY(-360deg)}} @media(prefers-reduced-motion:reduce){.cine-orbit,.cine-counter{animation:none!important}}`}</style><div className="cine-orbit" style={{position:'relative',width:'100%',height:'100%',transformStyle:'preserve-3d',animation:spin?'cineOrbit 24s linear infinite':'none'}}>{list.map((m,i)=><div key={m.id} style={{position:'absolute',left:'50%',top:'50%',transformStyle:'preserve-3d',transform:`rotateY(${i*360/list.length}deg) translateZ(${Math.min(150,40+list.length*20)}px)`}}><button className="cine-counter" onClick={()=>change(i)} aria-pressed={focus===i} style={{position:'relative',left:'auto',top:'auto',marginLeft:-45,marginTop:-75,width:90,maxWidth:'none',display:'block',borderColor:tint(i),boxShadow:'0 0 24px '+tint(i),animation:spin?'cineCounter 24s linear infinite':'none'}}>{m.poster_path&&<img src={'https://image.tmdb.org/t/p/w185'+m.poster_path} alt="" style={{width:'100%',borderRadius:5}}/>}{name(m)}</button></div>)}</div></div> : (
           <div className="space" ref={root}>
             {list.map((m, i) => (
               <button
