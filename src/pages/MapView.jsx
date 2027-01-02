@@ -6,7 +6,7 @@ import { date, name, url } from "../lib/engine";
 import { Poster } from "../components/ui";
 export default function MapView({ seed, parts, title }) {
   const [page, go] = useState(0);
-  const [focus, select] = useState(1),
+  const [focus, select] = useState(0),
     [flat, set] = useState(false),
     [spin, rotate] = useState(false);
   const root = useRef(),
@@ -55,13 +55,16 @@ export default function MapView({ seed, parts, title }) {
       return;
     }
     el.prepend(renderer.domElement);
+    Object.assign(renderer.domElement.style,{position:"absolute",inset:"0",width:"100%",height:"100%",zIndex:"1",display:"block"});
+    renderer.setClearColor(0x080617,1);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const scene = new T.Scene(),
       camera = new T.PerspectiveCamera(50, 1, 0.1, 100);
-    camera.position.z = 12;
+    camera.position.set(5, 4, 14);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.addEventListener("start", () => rotate(false));
-    controls.autoRotateSpeed = 0.55;
+    controls.autoRotateSpeed = 0.8;
+    controls.enableDamping = true;
     controls.enablePan = false;
     controls.minDistance = 6;
     controls.maxDistance = 40;
@@ -76,7 +79,7 @@ export default function MapView({ seed, parts, title }) {
         camera,
       );
       const target = ray.intersectObjects(
-        scene.children.filter((o) => o.isMesh),
+        balls,
       )[0];
       if (target)
         change(points.findIndex((p) => p.equals(target.object.position)));
@@ -102,15 +105,16 @@ export default function MapView({ seed, parts, title }) {
       const theta = (2 * Math.PI * (i - 1)) / (list.length - 1) - Math.PI / 2;
       const p = i
         ? new T.Vector3(
-            Math.cos(theta) * 4,
-            Math.sin(theta) * 3.45,
-            Math.cos(theta * 3) * 1.7,
+            Math.cos(theta + 0.65) * 4.2,
+            Math.sin(theta + 0.65) * 2.8,
+            Math.cos(theta + 0.65) * 2.2,
           )
         : new T.Vector3();
       const ball = new T.Mesh(
-        new T.IcosahedronGeometry(i ? 0.21 : 0.48, 3),
+        new T.IcosahedronGeometry(i ? 0.55 : 0.8, 2),
         new T.MeshStandardMaterial({
           color: tint(i),
+          emissive: tint(i), emissiveIntensity: 0.55,
           metalness: 0.25,
           roughness: 0.23,
         }),
@@ -120,9 +124,9 @@ export default function MapView({ seed, parts, title }) {
       return p;
     });
     const lines = points.slice(1).map((p, i) => {
-      const line = new T.Line(
-        new T.BufferGeometry().setFromPoints([points[0], p]),
-        new T.LineBasicMaterial({
+      const line = new T.Mesh(
+        new T.TubeGeometry(new T.LineCurve3(points[0],p), 12, 0.045, 8, false),
+        new T.MeshBasicMaterial({
           color: tint(i + 1),
           transparent: true,
           opacity: 0.5,
@@ -131,14 +135,21 @@ export default function MapView({ seed, parts, title }) {
       scene.add(line);
       return line;
     });
-    const balls = scene.children.filter((x) => x.isMesh);
+    const balls = scene.children.filter((x) => x.isMesh).slice(0,points.length);
+    const grid = new T.GridHelper(32,32,0x7546d9,0x30204f);
+    grid.position.y = -4.2;
+    scene.add(grid);
+    points.forEach((p,i)=>{
+      const ring = new T.Mesh(new T.TorusGeometry(i?0.85:1.15,0.045,12,64),new T.MeshBasicMaterial({color:tint(i)}));
+      ring.position.copy(p); ring.rotation.x=Math.PI/2; scene.add(ring);
+    });
     const stars = Array.from({ length: 1800 }, () =>
       new T.Vector3().random().subScalar(0.5).multiplyScalar(38),
     );
     scene.add(
       new T.Points(
         new T.BufferGeometry().setFromPoints(stars),
-        new T.PointsMaterial({ size: 0.018, color: 0xc6b5ff }),
+        new T.PointsMaterial({ size: 0.045, color: 0xc6b5ff }),
       ),
     );
     renderer.setAnimationLoop(() => {
@@ -156,12 +167,12 @@ export default function MapView({ seed, parts, title }) {
           "translate(-50%,0) translate(" +
           ((1 + v.x) * el.clientWidth) / 2 +
           "px," +
-          (((1 - v.y) * el.clientHeight) / 2 + 13) +
+          (((1 - v.y) * el.clientHeight) / 2 - 55) +
           "px)";
         labels[i].style.zIndex =
           labels[i].getAttribute("aria-pressed") === "true"
             ? 500
-            : Math.round(10000 * (1 - v.z));
+            : Math.max(2, Math.round(10000 * (1 - v.z)));
       });
     });
     return () => {
@@ -221,14 +232,15 @@ export default function MapView({ seed, parts, title }) {
           <div className="space" ref={root}>
             {list.map((m, i) => (
               <button
-                style={{ borderColor: tint(i) }}
+                style={{ borderColor: tint(i), width: "clamp(62px, 9vw, 110px)", maxWidth:"none", display:"flex", flexDirection:"column", alignItems:"center", gap:4, padding:5, background:"#101025ed", boxShadow:"0 0 20px "+tint(i)+"66" }}
                 tabIndex={-1}
                 title={name(m)}
                 key={m.id}
                 onClick={() => change(i)}
                 aria-pressed={i === focus}
               >
-                #{i ? visible[i - 1].position : center} · {name(m)}
+                {m.poster_path && <img src={"https://image.tmdb.org/t/p/w185"+m.poster_path} alt="" style={{width:"100%",aspectRatio:"2/3",objectFit:"cover",borderRadius:5}} />}
+                <span>#{i ? visible[i - 1].position : center} · {name(m)}</span>
               </button>
             ))}
           </div>
