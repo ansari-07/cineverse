@@ -19,6 +19,7 @@ import {
   Sparkles,
   UserRound,
 } from "lucide-react";
+import { Analytics } from "@vercel/analytics/react";
 import "@fontsource-variable/manrope";
 import "@fontsource/bebas-neue";
 import "./style.css";
@@ -304,5 +305,6 @@ createRoot(document.querySelector("#root")).render(
         </QueryClientProvider>
       </BrowserRouter>
     </MotionConfig>
+    <Analytics />
   </Boundary>,
 );
