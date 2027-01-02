@@ -8,7 +8,7 @@ export default function MapView({ seed, parts, title }) {
   const [page, go] = useState(0);
   const [focus, select] = useState(0),
     [flat, set] = useState(false),
-    [spin, rotate] = useState(false);
+    [spin, rotate] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const root = useRef(),
     motion = useRef(false);
   motion.current = spin;
@@ -63,7 +63,7 @@ export default function MapView({ seed, parts, title }) {
     camera.position.set(5, 4, 14);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.addEventListener("start", () => rotate(false));
-    controls.autoRotateSpeed = 0.8;
+    controls.autoRotateSpeed = 1.15;
     controls.enableDamping = true;
     controls.enablePan = false;
     controls.minDistance = 6;
@@ -139,10 +139,13 @@ export default function MapView({ seed, parts, title }) {
     const grid = new T.GridHelper(32,32,0x7546d9,0x30204f);
     grid.position.y = -4.2;
     scene.add(grid);
-    points.forEach((p,i)=>{
+    const rings = points.map((p,i)=>{
       const ring = new T.Mesh(new T.TorusGeometry(i?0.85:1.15,0.045,12,64),new T.MeshBasicMaterial({color:tint(i)}));
-      ring.position.copy(p); ring.rotation.x=Math.PI/2; scene.add(ring);
+      ring.position.copy(p); ring.rotation.x=Math.PI/2; scene.add(ring); return ring;
     });
+    const pulses = points.slice(1).map((p,i)=>{ const orb=new T.Mesh(new T.SphereGeometry(0.09,12,12),new T.MeshBasicMaterial({color:tint(i+1)})); scene.add(orb); return orb; });
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const clock = new T.Clock();
     const stars = Array.from({ length: 1800 }, () =>
       new T.Vector3().random().subScalar(0.5).multiplyScalar(38),
     );
@@ -153,10 +156,13 @@ export default function MapView({ seed, parts, title }) {
       ),
     );
     renderer.setAnimationLoop(() => {
-      controls.autoRotate = motion.current;
+      const t=clock.getElapsedTime();
+      controls.autoRotate = motion.current && !reduced.matches;
+      rings.forEach((ring,i)=>{ring.rotation.x=Math.PI/2+(reduced.matches?0:Math.sin(t*0.7+i)*0.55); ring.rotation.y=reduced.matches?0:t*0.45+i; ring.scale.setScalar(reduced.matches?1:1+0.12*Math.sin(t*2+i));});
+      pulses.forEach((orb,i)=>{orb.visible=!reduced.matches; orb.position.copy(points[0]).lerp(points[i+1],(t*0.32+i*0.17)%1);});
       labels.forEach((label, i) => {
         const active = label.getAttribute("aria-pressed") === "true";
-        balls[i].scale.setScalar(active ? 1.32 : 1);
+        balls[i].scale.setScalar((active ? 1.32 : 1)*(reduced.matches?1:1+0.07*Math.sin(t*2+i))); if(!reduced.matches){balls[i].rotation.y=t*0.45+i; balls[i].rotation.x=t*0.2;}
         if (i) lines[i - 1].material.opacity = active ? 1 : 0.37;
       });
       controls.update();
@@ -213,7 +219,7 @@ export default function MapView({ seed, parts, title }) {
         </p>
         {!flat && (
           <button onClick={() => rotate(!spin)}>
-            {spin ? "Pause" : "Rotate"}
+            {spin ? "Pause orbit" : "Auto orbit"}
           </button>
         )}
         {matches.length > 6 && (
